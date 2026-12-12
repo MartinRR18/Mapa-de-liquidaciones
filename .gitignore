@@ -1,7 +1,8 @@
 # Salidas generadas en cada corrida
-mapa_hoy.json
-mapa_hoy_v11.json
+mapa_hoy*.json
 mapa_calor*.html
 __pycache__/
 *.pyc
-.venv/
+.venv*/
+src/optimizador_cache.json
+src/variantes_cache_15m.json

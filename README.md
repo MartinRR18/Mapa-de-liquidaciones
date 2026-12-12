@@ -6,6 +6,23 @@ liquidez como el de Coinglass, tal vez más preciso, gratis?
 Respuesta corta: sí, el mapa estimado sí; el mapa exacto solo en Hyperliquid
 y con trabajo extra. Esta v1 es el mapa estimado, corriendo.
 
+
+## Estructura del repo
+
+- `src/` — código: versiones del modelo (`mapa_liquidez*.py`), gráfico
+  de calor, optimizador Optuna, variantes/ablaciones, calibración,
+  comparación y recolector histórico.
+- `docs/` — documentos: propuesta general, hitos, protocolos de prueba
+  pre-registrados, calificaciones y notas por evento.
+- `datos/snapshots/` — congelamientos fechados de cada versión (la
+  evidencia para calificar barridos fuera de muestra).
+- `datos/historicos/` — series del recolector horario (OI por venue,
+  ratios long/short) y backfills.
+- `datos/` — datos de calibración y resultados de comparaciones.
+
+Versiones v1 a v1.3.1 corren en paralelo; las congeladas no se tocan.
+Regla de aceptación y estado: `docs/propuesta-general-y-variantes.md`.
+
 ## Cómo correrlo
 
 Descomprime el zip y entra a la carpeta `mapa-liquidez-btc`. Solo
@@ -15,17 +32,17 @@ sin `pip install` y sin claves.
 ```bash
 # macOS / Linux
 cd mapa-liquidez-btc
-python3 mapa_liquidez.py            # bandas de $500
-python3 mapa_liquidez.py --band 250 # bandas más finas
+python3 src/mapa_liquidez.py            # bandas de $500
+python3 src/mapa_liquidez.py --band 250 # bandas más finas
 ```
 
 ```powershell
 # Windows (PowerShell o cmd, dentro de la carpeta descomprimida)
-py mapa_liquidez.py
-py mapa_liquidez.py --band 250
+py src\mapa_liquidez.py
+py src\mapa_liquidez.py --band 250
 ```
 
-En Windows, si `py` no existe, usa `python mapa_liquidez.py` (y si
+En Windows, si `py` no existe, usa `python src\mapa_liquidez.py` (y si
 eso abre la Microsoft Store, instala Python desde python.org marcando
 "Add python.exe to PATH").
 
@@ -142,14 +159,14 @@ que sigue intacta para comparar:
 
 ```bash
 # macOS / Linux
-python3 mapa_liquidez.py        # v1  -> mapa_hoy.json
+python3 src/mapa_liquidez.py        # v1  -> mapa_hoy.json
 python3 mapa_liquidez_v11.py    # v1.1 -> mapa_hoy_v11.json
 python3 comparar.py             # backtest v1 vs v1.1 (3-4 dic 2026)
 ```
 
 ```powershell
 # Windows
-py mapa_liquidez.py
+py src\mapa_liquidez.py
 py mapa_liquidez_v11.py
 py comparar.py
 ```
