@@ -1,0 +1,5 @@
+# Solo para calibracion.py (reproducir el ajuste de LEV_WEIGHTS).
+# mapa_liquidez.py, mapa_liquidez_v11.py, comparar.py y grafico.py
+# no necesitan nada: solo librería estándar de Python 3.
+scipy
+numpy
