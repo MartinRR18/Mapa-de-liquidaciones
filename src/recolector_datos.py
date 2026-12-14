@@ -18,6 +18,7 @@ Solo biblioteca estándar. Pensado para correr cada hora vía cron.
 """
 import argparse
 import csv
+import gzip
 import json
 import os
 import time
@@ -34,18 +35,22 @@ def get_json(url, payload=None, intentos=3):
     # puede reconstruir después. Todas las llamadas son lecturas.
     data = json.dumps(payload).encode() if payload else None
     h = dict(HEADERS)
+    h["Accept-Encoding"] = "gzip"
     if data:
         h["Content-Type"] = "application/json"
     ultimo_error = None
     for intento in range(intentos):
         try:
             req = urllib.request.Request(url, data=data, headers=h)
-            with urllib.request.urlopen(req, timeout=15) as r:
-                return json.loads(r.read().decode())
+            with urllib.request.urlopen(req, timeout=20) as r:
+                crudo = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    crudo = gzip.decompress(crudo)
+                return json.loads(crudo.decode())
         except Exception as e:
             ultimo_error = e
             if intento < intentos - 1:
-                espera = 15 if "429" in str(e) else 3 * (intento + 1)
+                espera = 20 if "429" in str(e) else 5 * (intento + 1)
                 time.sleep(espera)
     raise ultimo_error
 
@@ -58,7 +63,7 @@ def oi_okx(precio):
 
 def oi_hyperliquid(precio):
     d = get_json("https://api.hyperliquid.xyz/info",
-                 {"type": "metaAndAssetCtxs"})
+                 {"type": "metaAndAssetCtxs"}, intentos=5)
     for meta, ctx in zip(d[0]["universe"], d[1]):
         if meta["name"] == "BTC":
             return float(ctx["openInterest"]) * precio
