@@ -213,3 +213,52 @@ importable: `from grafico import mostrar_mapa_liquidez`.
    se voltee o BTC pierda $60,000 (nivel que Martin ya sigue).
    (El gráfico `grafico.py` ya cubre la vista mapa de calor manual.)
 4. V2 Hyperliquid exacto por escaneo de wallets, separado del estimado.
+
+## Guía de archivos (actualizada 14 dic 2026)
+
+### Código (`src/`) — todo corre con Python 3.8+, sin claves
+En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
+
+| Archivo | Qué hace | Cómo correrlo |
+|---|---|---|
+| `mapa_liquidez.py` | v1: entradas 24h, tiers 5x–100x. Control congelado. | `py src\mapa_liquidez.py` |
+| `mapa_liquidez_v11.py` | v1.1: ventana 7d, decaimiento 72h, 45% en 1x–3x. | `py src\mapa_liquidez_v11.py` |
+| `mapa_liquidez_v12.py` | v1.2: igual a v1.1 con 65% en 1x–3x. **Default del gráfico.** | `py src\mapa_liquidez_v12.py` |
+| `mapa_liquidez_v13.py` | v1.3: parámetros Optuna (68.1% bajo, vida media 133h, ventana 7.7d). | `py src\mapa_liquidez_v13.py` |
+| `mapa_liquidez_v131.py` | v1.3.1: v1.3 + asimetría long/short (tilt 0.036). | `py src\mapa_liquidez_v131.py` |
+| `grafico.py` | Mapa de calor HTML de las últimas 24h. `--version 1\|11\|12\|13\|131`, `--no-abrir` para no abrir navegador. | `py src\grafico.py --version 12` |
+| `recolector_datos.py` | Recolector horario (6 venues + ratios LS). `--backfill` baja historial OKX. | `py src\recolector_datos.py` |
+| `recolector_pc.py` | Recolector para PC: suma Binance y Bybit, escribe `snapshots_pc.jsonl`. Ver `docs/LEEME-recolector-pc.md`. | `py src\recolector_pc.py` |
+| `fusionar_snapshots.py` | Fusiona serie principal y serie PC por hora (gana la fila con más venues). | `py src\fusionar_snapshots.py` |
+| `indice_snapshots.py` | Regenera `datos/indice_snapshots.csv` desde los snapshots congelados. | `py src\indice_snapshots.py` |
+| `optimizador.py` | Optimización Optuna de parámetros (requiere optuna; ver requirements). | `py src\optimizador.py` |
+| `variantes.py` | Ablaciones A–E contra la regla de aceptación. | `py src\variantes.py` |
+| `calibracion.py` | Calibración de pesos por tier (requiere scipy+numpy). | `py src\calibracion.py` |
+| `comparar.py` | Compara versiones contra eventos conocidos. | `py src\comparar.py` |
+
+Cada versión del mapa imprime precio, OI por venue, bandas y resumen
+arriba/abajo, y guarda `mapa_hoy*.json` en la raíz del proyecto.
+Las versiones congeladas no se editan: los cambios entran en una
+versión nueva y deben pasar la regla de aceptación de Martin
+(mejora en todos los eventos, ninguno empeora >25% vs la padre,
+estabilidad leave-one-out).
+
+### Datos (`datos/`)
+- `datos/snapshots/mapa_snapshot_<fecha>_2000_v*.json` — congelamiento
+  diario 20:00 CST de cada versión; evidencia inmutable para calificar.
+- `datos/indice_snapshots.csv` — índice regenerado de todos los snapshots.
+- `datos/historicos/snapshots.jsonl` — serie horaria del recolector.
+- `datos/historicos/snapshots_pc.jsonl` — serie horaria de la PC (si corre).
+- `datos/historicos/okx_ls_ratio_1h.csv`, `okx_rubik_oi_1h.csv` — backfills OKX.
+- `datos/calibracion_datos.json`, `comparacion_datos.json`,
+  `variantes_resultados.json` — resultados de calibración/ablaciones.
+
+### Documentos (`docs/`)
+- `propuesta-general-y-variantes.md` — diseño, regla de aceptación, ablations.
+- `hitos-y-rendimiento.md` — historia y errores por versión.
+- `protocolo-proxima-prueba-v12.md` — protocolo de calificación pre-registrado.
+- `calificacion-fomc-cpi-2026-12-11.md` — calificación FOMC/CPI.
+- `modelos-liquidacion-recalibracion.md` — recalibración a v1.2.
+- `LEEME-recolector-pc.md` — instalación del recolector en PC.
+- Notas por evento (`nota-*.md`, `prueba-fuera-de-muestra-6dic.md`) y
+  `historial-liquidaciones-btc.md` — contexto de cada barrido.
