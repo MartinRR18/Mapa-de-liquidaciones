@@ -1,0 +1,134 @@
+{
+  "fecha": "2026-12-17",
+  "in_sample": true,
+  "realization": 0.96,
+  "dead_mass_return": 0.85,
+  "realization_crudo": 0.88,
+  "dead_crudo": 0.9,
+  "solo_realization": 0.86,
+  "solo_dead": 0.15,
+  "unidades": [
+    "3 dic",
+    "4 dic",
+    "6 dic squeeze",
+    "7 dic bolsillo 48k",
+    "FOMC 9 dic",
+    "CPI 10 dic",
+    "cluster 14-16 dic"
+  ],
+  "factores_v13": [
+    1.0610614743815294,
+    0.6533240644402228,
+    0.7759470149152211,
+    1.1442371330775745,
+    1.757912759966825,
+    1.2385635404400672,
+    2.0637261189325087
+  ],
+  "factores_v14": [
+    0.9997946478875605,
+    0.6073499372202846,
+    0.7332415760879277,
+    1.0755990612310662,
+    1.6523885432588559,
+    1.1573193062035358,
+    1.9272078136251867
+  ],
+  "geo_v13": 1.1564108013127437,
+  "geo_v14": 1.084547918489833,
+  "cluster_detalle": [
+    {
+      "dia": "14 dic",
+      "factor_v13": 1.94849350426965,
+      "factor_v14": 1.8307399482605895,
+      "factor_v13_okx_real": 6.276543880233968,
+      "factor_v14_okx_real": 5.897232704843888
+    },
+    {
+      "dia": "15 dic",
+      "factor_v13": 1.6684266783369481,
+      "factor_v14": 1.5528162739422877,
+      "factor_v13_okx_real": 4.013397508027023,
+      "factor_v14_okx_real": 3.7352968788989735
+    },
+    {
+      "dia": "16 dic",
+      "factor_v13": 2.703647663766268,
+      "factor_v14": 2.517902512085309,
+      "factor_v13_okx_real": 9.251701392181596,
+      "factor_v14_okx_real": 8.616093912172962
+    }
+  ],
+  "loo": [
+    {
+      "fuera": "3 dic",
+      "realization": 0.95,
+      "dead": 0.85,
+      "factor_fuera": 0.9893801203053985,
+      "factor_v13": 1.0610614743815294
+    },
+    {
+      "fuera": "4 dic",
+      "realization": 0.93,
+      "dead": 0.7,
+      "factor_fuera": 0.5691491234348939,
+      "factor_v13": 0.6533240644402228
+    },
+    {
+      "fuera": "6 dic squeeze",
+      "realization": 0.94,
+      "dead": 0.8,
+      "factor_fuera": 0.7141575485524703,
+      "factor_v13": 0.7759470149152211
+    },
+    {
+      "fuera": "7 dic bolsillo 48k",
+      "realization": 0.96,
+      "dead": 0.85,
+      "factor_fuera": 1.0755990612310662,
+      "factor_v13": 1.1442371330775745
+    },
+    {
+      "fuera": "FOMC 9 dic",
+      "realization": 0.98,
+      "dead": 0.9,
+      "factor_fuera": 1.6987937046403272,
+      "factor_v13": 1.757912759966825
+    },
+    {
+      "fuera": "CPI 10 dic",
+      "realization": 0.96,
+      "dead": 0.85,
+      "factor_fuera": 1.1573193062035358,
+      "factor_v13": 1.2385635404400672
+    },
+    {
+      "fuera": "cluster 14-16 dic",
+      "realization": 0.98,
+      "dead": 1.0,
+      "factor_fuera": 2.022451596553859,
+      "factor_v13": 2.0637261189325087
+    }
+  ],
+  "direccion_cluster": [
+    {
+      "dia": "14 dic",
+      "v13_abajo_sobre_arriba": 1.4645769721299946,
+      "v14_abajo_sobre_arriba": 1.467280942541217
+    },
+    {
+      "dia": "15 dic",
+      "v13_abajo_sobre_arriba": 0.9292365123613611,
+      "v14_abajo_sobre_arriba": 0.9169957065918124
+    },
+    {
+      "dia": "16 dic",
+      "v13_abajo_sobre_arriba": 1.2041399148320275,
+      "v14_abajo_sobre_arriba": 1.1871706950707417
+    }
+  ],
+  "regla": {
+    "mejora_geo": true,
+    "empeora_25": []
+  }
+}

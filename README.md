@@ -21,6 +21,8 @@ y con trabajo extra. Esta v1 es el mapa estimado, corriendo.
 - `datos/` — datos de calibración y resultados de comparaciones.
 
 Versiones v1 a v1.3.1 corren en paralelo; las congeladas no se tocan.
+La v1.4 (17 dic 2026) es candidata en paralelo, sin adoptar: el
+default del gráfico sigue siendo v1.2.
 Regla de aceptación y estado: `docs/propuesta-general-y-variantes.md`.
 
 ## Cómo correrlo
@@ -214,7 +216,7 @@ importable: `from grafico import mostrar_mapa_liquidez`.
    (El gráfico `grafico.py` ya cubre la vista mapa de calor manual.)
 4. V2 Hyperliquid exacto por escaneo de wallets, separado del estimado.
 
-## Guía de archivos (actualizada 14 dic 2026)
+## Guía de archivos (actualizada 17 dic 2026)
 
 ### Código (`src/`) — todo corre con Python 3.8+, sin claves
 En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
@@ -226,6 +228,8 @@ En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
 | `mapa_liquidez_v12.py` | v1.2: igual a v1.1 con 65% en 1x–3x. **Default del gráfico.** | `py src\mapa_liquidez_v12.py` |
 | `mapa_liquidez_v13.py` | v1.3: parámetros Optuna (68.1% bajo, vida media 133h, ventana 7.7d). | `py src\mapa_liquidez_v13.py` |
 | `mapa_liquidez_v131.py` | v1.3.1: v1.3 + asimetría long/short (tilt 0.036). | `py src\mapa_liquidez_v131.py` |
+| `mapa_liquidez_v14.py` | v1.4 CANDIDATA: base v1.3 + factor de realización 0.96 + masa muerta que regresa 0.85. Ajuste in-sample; no es default. Ver `docs/v14-candidata-y-prueba-2026-12-17.md`. | `py src\mapa_liquidez_v14.py` |
+| `prueba_v14.py` | Prueba de la v1.4 contra los 6 eventos de calibración + cluster 14–16 dic (1 episodio), ajuste y leave-one-out. Guarda `datos/v14_prueba_resultados.json`. | `py src\prueba_v14.py` |
 | `grafico.py` | Mapa de calor HTML de las últimas 24h. `--version 1\|11\|12\|13\|131`, `--no-abrir` para no abrir navegador. | `py src\grafico.py --version 12` |
 | `recolector_datos.py` | Recolector horario (6 venues + ratios LS). `--backfill` baja historial OKX. | `py src\recolector_datos.py` |
 | `recolector_pc.py` | Recolector para PC: suma Binance y Bybit, escribe `snapshots_pc.jsonl`. Ver `docs/LEEME-recolector-pc.md`. | `py src\recolector_pc.py` |
@@ -256,7 +260,9 @@ estabilidad leave-one-out).
 ### Documentos (`docs/`)
 - `propuesta-general-y-variantes.md` — diseño, regla de aceptación, ablations.
 - `hitos-y-rendimiento.md` — historia y errores por versión.
-- `protocolo-proxima-prueba-v12.md` — protocolo de calificación pre-registrado.
+- `protocolo-calificacion-2026-12-17.md` — protocolo vigente desde el 17 dic 2026: escala principal contra liquidaciones OKX reales de CoinGlass; el 11.6% queda como referencia histórica.
+- `v14-candidata-y-prueba-2026-12-17.md` — v1.4 candidata, parámetros, prueba y veredicto in-sample.
+- `protocolo-proxima-prueba-v12.md` — protocolo anterior (11 dic 2026), con el que se calificaron los eventos del 14–16 dic.
 - `calificacion-fomc-cpi-2026-12-11.md` — calificación FOMC/CPI.
 - `modelos-liquidacion-recalibracion.md` — recalibración a v1.2.
 - `LEEME-recolector-pc.md` — instalación del recolector en PC.
