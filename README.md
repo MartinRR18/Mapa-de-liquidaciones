@@ -216,7 +216,7 @@ importable: `from grafico import mostrar_mapa_liquidez`.
    (El gráfico `grafico.py` ya cubre la vista mapa de calor manual.)
 4. V2 Hyperliquid exacto por escaneo de wallets, separado del estimado.
 
-## Guía de archivos (actualizada 17 dic 2026)
+## Guía de archivos (actualizada 20 dic 2026)
 
 ### Código (`src/`) — todo corre con Python 3.8+, sin claves
 En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
@@ -231,6 +231,7 @@ En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
 | `mapa_liquidez_v14.py` | v1.4 CANDIDATA: base v1.3 + factor de realización 0.96 + masa muerta que regresa 0.85. Ajuste in-sample; no es default. Ver `docs/v14-candidata-y-prueba-2026-12-17.md`. | `py src\mapa_liquidez_v14.py` |
 | `prueba_v14.py` | Prueba de la v1.4 contra los 6 eventos de calibración + cluster 14–16 dic (1 episodio), ajuste y leave-one-out. Guarda `datos/v14_prueba_resultados.json`. | `py src\prueba_v14.py` |
 | `grafico.py` | Mapa de calor HTML de las últimas 24h. `--version 1\|11\|12\|13\|131`, `--no-abrir` para no abrir navegador. | `py src\grafico.py --version 12` |
+| `hyperliquid_escaneo.py` | Escaneo exacto diario Hyperliquid: top 5,000 carteras por valor de cuenta, posiciones BTC reales agregadas (sin direcciones) en `datos/historicos/hyperliquid_escaneo_<fecha>.json`. `--top`, `--ritmo`, `--salida`, `--forzar`. Ver `docs/hyperliquid-escaneo-diario.md`. | `py src\hyperliquid_escaneo.py` |
 | `recolector_datos.py` | Recolector horario (6 venues + ratios LS). `--backfill` baja historial OKX. | `py src\recolector_datos.py` |
 | `recolector_pc.py` | Recolector para PC: suma Binance y Bybit, escribe `snapshots_pc.jsonl`. Ver `docs/LEEME-recolector-pc.md`. | `py src\recolector_pc.py` |
 | `fusionar_snapshots.py` | Fusiona serie principal y serie PC por hora (gana la fila con más venues). | `py src\fusionar_snapshots.py` |
@@ -252,6 +253,8 @@ estabilidad leave-one-out).
   diario 20:00 CST de cada versión; evidencia inmutable para calificar.
 - `datos/indice_snapshots.csv` — índice regenerado de todos los snapshots.
 - `datos/historicos/snapshots.jsonl` — serie horaria del recolector.
+- `datos/historicos/hyperliquid_escaneo_<fecha>.json` — foto diaria
+  medida de posiciones BTC en Hyperliquid (solo agregados).
 - `datos/historicos/snapshots_pc.jsonl` — serie horaria de la PC (si corre).
 - `datos/historicos/okx_ls_ratio_1h.csv`, `okx_rubik_oi_1h.csv` — backfills OKX.
 - `datos/calibracion_datos.json`, `comparacion_datos.json`,
@@ -262,6 +265,8 @@ estabilidad leave-one-out).
 - `hitos-y-rendimiento.md` — historia y errores por versión.
 - `protocolo-calificacion-2026-12-17.md` — protocolo vigente desde el 17 dic 2026: escala principal contra liquidaciones OKX reales de CoinGlass; el 11.6% queda como referencia histórica.
 - `v14-candidata-y-prueba-2026-12-17.md` — v1.4 candidata, parámetros, prueba y veredicto in-sample.
+- `hyperliquid-piloto-2026-12-17.md` — piloto de posiciones reales: apalancamiento declarado vs distancia a liquidación.
+- `hyperliquid-escaneo-diario.md` — diseño, ritmo, límites y sesgos del escaneo exacto diario (aprobado 20 dic 2026).
 - `protocolo-proxima-prueba-v12.md` — protocolo anterior (11 dic 2026), con el que se calificaron los eventos del 14–16 dic.
 - `calificacion-fomc-cpi-2026-12-11.md` — calificación FOMC/CPI.
 - `modelos-liquidacion-recalibracion.md` — recalibración a v1.2.
