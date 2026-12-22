@@ -1,0 +1,167 @@
+{
+  "fecha": "2026-12-21",
+  "inicio": "2026-12-21T19:20:33-06:00",
+  "fin": "2026-12-21T19:55:02-06:00",
+  "duracion_seg": 2069.2,
+  "zona_horaria": "America/Mexico_City",
+  "top_solicitado": 5000,
+  "universo_leaderboard": 48386,
+  "valor_cuenta_minimo_top_usd": 344140.48,
+  "ritmo_llamadas_por_seg": 6.0,
+  "mark_btc_usd": 44942.0,
+  "mark_btc_fin_usd": 45038.0,
+  "oi_btc_una_cara": 46617.36,
+  "oi_usd_una_cara": 2095077466.82,
+  "completo": true,
+  "rate_limit": false,
+  "carteras_leidas": 5000,
+  "carteras_fallidas": 0,
+  "errores_por_tipo": {},
+  "posiciones_btc": {
+    "long": 346,
+    "short": 303
+  },
+  "notional_usd": {
+    "long": 673691218.01,
+    "short": 739836907.87,
+    "total": 1413528125.88
+  },
+  "cobertura_pct_oi_ambas_caras": 33.73,
+  "cobertura_long_pct_oi_una_cara": 32.16,
+  "cobertura_short_pct_oi_una_cara": 35.31,
+  "apalancamiento_declarado": {
+    "1x-3x": {
+      "usd": 95664837.93,
+      "pct_notional": 6.77
+    },
+    "4x-10x": {
+      "usd": 249641903.72,
+      "pct_notional": 17.66
+    },
+    "11x-20x": {
+      "usd": 485132592.52,
+      "pct_notional": 34.32
+    },
+    "21x-40x": {
+      "usd": 583088791.7,
+      "pct_notional": 41.25
+    },
+    ">40x": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "margen": {
+    "cross": {
+      "usd": 1207364402.61,
+      "pct_notional": 85.41
+    },
+    "isolated": {
+      "usd": 206163723.26,
+      "pct_notional": 14.59
+    },
+    "otro": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "distancia_liquidacion_pct_ponderada": {
+    "long": 32.9,
+    "short": 78.69,
+    "total": 58.03
+  },
+  "notional_cerca_liquidacion": {
+    "menor_2pct": {
+      "usd": 0.0,
+      "pct_notional_total": 0.0
+    },
+    "menor_5pct": {
+      "usd": 16565722.23,
+      "pct_notional_total": 1.17
+    },
+    "menor_10pct": {
+      "usd": 84058895.03,
+      "pct_notional_total": 5.95
+    }
+  },
+  "notional_sin_liquidation_px": {
+    "usd": 65452638.21,
+    "pct_notional_total": 4.63
+  },
+  "notional_con_liquidation_px_usd": 1348075487.67,
+  "bandas_500_liquidacion_real_pm15pct": {
+    "38000": {
+      "long_usd": 2460199.4,
+      "short_usd": 0.0
+    },
+    "38500": {
+      "long_usd": 27632173.57,
+      "short_usd": 0.0
+    },
+    "39000": {
+      "long_usd": 2768581.14,
+      "short_usd": 0.0
+    },
+    "39500": {
+      "long_usd": 6172650.52,
+      "short_usd": 0.0
+    },
+    "40000": {
+      "long_usd": 2780960.0,
+      "short_usd": 0.0
+    },
+    "41000": {
+      "long_usd": 12450700.47,
+      "short_usd": 0.0
+    },
+    "41500": {
+      "long_usd": 4357884.54,
+      "short_usd": 0.0
+    },
+    "42500": {
+      "long_usd": 733500.56,
+      "short_usd": 0.0
+    },
+    "43000": {
+      "long_usd": 13068245.23,
+      "short_usd": 0.0
+    },
+    "43500": {
+      "long_usd": 3452449.0,
+      "short_usd": 0.0
+    },
+    "46500": {
+      "long_usd": 0.0,
+      "short_usd": 45028.0
+    },
+    "47000": {
+      "long_usd": 0.0,
+      "short_usd": 484513.47
+    },
+    "47500": {
+      "long_usd": 0.0,
+      "short_usd": 44944404.25
+    },
+    "48500": {
+      "long_usd": 0.0,
+      "short_usd": 53747.65
+    },
+    "49000": {
+      "long_usd": 0.0,
+      "short_usd": 4468421.87
+    },
+    "51000": {
+      "long_usd": 0.0,
+      "short_usd": 5152234.67
+    },
+    "51500": {
+      "long_usd": 0.0,
+      "short_usd": 14728885.44
+    }
+  },
+  "notional_fuera_pm15pct_usd": {
+    "long": 532361235.37,
+    "short": 669959672.53
+  },
+  "nota": "Agregados de posiciones BTC reales del top por valor de cuenta en Hyperliquid; sin direcciones. Un solo exchange, sesgo a carteras grandes; margen cruzado desacopla apalancamiento declarado de distancia a liquidación. Ver docs/hyperliquid-escaneo-diario.md."
+}
