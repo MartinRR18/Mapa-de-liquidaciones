@@ -66,6 +66,16 @@ MM = v13.MM
 # --- parámetros nuevos v1.4 (ajustados in-sample 17 dic 2026) --------
 REALIZATION = 0.96        # regularizado; crudo 0.88 (prueba_v14.py)
 DEAD_MASS_RETURN = 0.85   # regularizado; crudo 0.90 (prueba_v14.py)
+try:
+    from parametros import cargar as _cargar_params
+    _P, PARAMS_FECHA = _cargar_params("v1.4")
+except Exception:
+    _P, PARAMS_FECHA = {}, None
+LOW_LEV_FRACTION = _P.get("low_frac", LOW_LEV_FRACTION)
+HALF_LIFE_H = _P.get("half_life_h", HALF_LIFE_H)
+WINDOW_DAYS = _P.get("window_days", WINDOW_DAYS)
+REALIZATION = _P.get("realization", REALIZATION)
+DEAD_MASS_RETURN = _P.get("dead", DEAD_MASS_RETURN)
 
 
 def position_masses(entries, candles, weights,
@@ -189,7 +199,8 @@ def main():
     if not entries:
         candles = [[end_ms - 3600000, price, price, price, price, 0, 1]]
         entries = [(end_ms - 3600000, price, 1.0)]
-    weights = v13.lev_weights()
+    # low propio de v1.4, no el heredado de v1.3
+    weights = v13.lev_weights(LOW_LEV_FRACTION)
     bands = build_map(price, total_oi, entries, candles, weights,
                       band=args.band, span=args.span)
     print(f"\nMapa estimado v1.4 CANDIDATA — bandas de ${args.band}, "
@@ -218,6 +229,7 @@ def main():
                    "span": args.span, "window_days": args.dias,
                    "half_life_h": HALF_LIFE_H,
                    "low_lev_fraction": LOW_LEV_FRACTION,
+                   "parametros_fecha": PARAMS_FECHA,
                    "realization": REALIZATION,
                    "dead_mass_return": DEAD_MASS_RETURN,
                    "lev_weights": {str(k): v for k, v in weights.items()},

@@ -54,6 +54,18 @@ TIMEOUT = 12
 # estructural (falta apalancamiento bajo / entradas de más de 24h),
 # no se corrige moviendo estos pesos. Ver la nota de calibración.
 LEV_WEIGHTS = {5: 0.140, 10: 0.125, 20: 0.230, 25: 0.130, 50: 0.187, 100: 0.188}
+# v1 es el control fijo (aprobado 22 dic 2026): alpha aplicado 0,
+# sin recalibrar; el objetivo del post-ajuste (-1.5) no se aplica.
+try:
+    from parametros import cargar as _cargar_params
+    _P, PARAMS_FECHA = _cargar_params("v1")
+except Exception:
+    _P, PARAMS_FECHA = {}, None
+ALPHA = _P.get("alpha", 0.0)
+if ALPHA:
+    _w = {lev: w * lev ** ALPHA for lev, w in LEV_WEIGHTS.items()}
+    _t = sum(_w.values())
+    LEV_WEIGHTS = {lev: w / _t for lev, w in _w.items()}
 MM = 0.004          # margen de mantenimiento BTC, 0.4%
 LONG_SHORT = 0.50   # fracción del OI que se supone long (50/50 si no hay dato)
 
@@ -180,7 +192,10 @@ def main():
           f"abajo (longs) ${down/1e6:,.0f}M | {verdict}")
     print("Recuerda: modelo estimado, entradas = velas 1H OKX 24h. No es Coinglass. Ver README.md.")
     with open("mapa_hoy.json", "w") as f:
-        json.dump({"price": price, "price_source": price_src, "oi_usd": oi,
+        json.dump({"version": "1", "price": price, "price_source": price_src,
+                   "parametros_fecha": PARAMS_FECHA, "alpha": ALPHA,
+                   "lev_weights": {str(k): v for k, v in LEV_WEIGHTS.items()},
+                   "oi_usd": oi,
                    "total_oi_usd": total_oi, "band_usd": args.band,
                    "bands": {str(k): v for k, v in sorted(bands.items())},
                    "up_usd": up, "down_usd": down,

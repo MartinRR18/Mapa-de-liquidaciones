@@ -10,7 +10,9 @@ no se puede reconstruir mañana para backtests.
 
 Cada corrida agrega una línea JSON a datos/historicos/snapshots.jsonl:
 precio BTC, OI por venue (OKX, Hyperliquid, Bitget, BingX, Gate, HTX),
-ratio long/short de cuentas (OKX, Bitget). Con --backfill descarga el
+ratio long/short de cuentas (OKX, Bitget) y funding vigente (OKX 8h,
+Hyperliquid 1h, crudos con su intervalo; no comparables sin normalizar).
+Con --backfill descarga el
 historial disponible de OKX (LS ratio y Rubik OI, ~30 días horarios)
 a CSV en la misma carpeta.
 
@@ -61,13 +63,36 @@ def oi_okx(precio):
     return float(d["data"][0]["oiUsd"])
 
 
+_hl_ctx = {}
+
+
 def oi_hyperliquid(precio):
     d = get_json("https://api.hyperliquid.xyz/info",
                  {"type": "metaAndAssetCtxs"}, intentos=5)
     for meta, ctx in zip(d[0]["universe"], d[1]):
         if meta["name"] == "BTC":
+            # La misma respuesta trae funding y prima: se guardan para
+            # funding_hyperliquid() sin una segunda llamada.
+            _hl_ctx.clear()
+            _hl_ctx.update(ctx)
             return float(ctx["openInterest"]) * precio
     return None
+
+
+def funding_okx():
+    d = get_json("https://www.okx.com/api/v5/public/funding-rate"
+                 "?instId=BTC-USDT-SWAP")
+    r = d["data"][0]
+    return {"rate": float(r["fundingRate"]), "intervalo_h": 8,
+            "funding_time_ms": int(r["fundingTime"]),
+            "prev_funding_time_ms": int(r["prevFundingTime"])}
+
+
+def funding_hyperliquid():
+    if not _hl_ctx:
+        raise RuntimeError("sin ctx de Hyperliquid en esta corrida")
+    return {"rate": float(_hl_ctx["funding"]), "intervalo_h": 1,
+            "premium": float(_hl_ctx["premium"])}
 
 
 def oi_bitget(precio):
@@ -118,7 +143,7 @@ def precio_btc():
 def snapshot():
     px = precio_btc()
     snap = {"ts_ms": int(time.time() * 1000), "precio": px, "oi_usd": {},
-            "ls": {}}
+            "ls": {}, "funding": {}}
     for nombre, fn in (("okx", oi_okx), ("hyperliquid", oi_hyperliquid),
                        ("bitget", oi_bitget), ("bingx", oi_bingx),
                        ("gate", oi_gate), ("htx", oi_htx)):
@@ -133,6 +158,13 @@ def snapshot():
         except Exception as e:
             snap["ls"][nombre] = None
             snap.setdefault("errores", {})[f"ls_{nombre}"] = str(e)[:120]
+    for nombre, fn in (("okx", funding_okx),
+                       ("hyperliquid", funding_hyperliquid)):
+        try:
+            snap["funding"][nombre] = fn()
+        except Exception as e:
+            snap["funding"][nombre] = None
+            snap.setdefault("errores", {})[f"funding_{nombre}"] = str(e)[:120]
     os.makedirs(BASE, exist_ok=True)
     with open(os.path.join(BASE, "snapshots.jsonl"), "a") as f:
         f.write(json.dumps(snap) + "\n")

@@ -41,6 +41,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DAY = 24 * 3600 * 1000
 CACHE_CLUSTER = os.path.join(HERE, "prueba_v14_cache.json")
+# Parámetros históricos de la prueba del 17 dic 2026, fijados: desde
+# el 22 dic los módulos leen el estado vigente aplicado y esta prueba
+# debe seguir reproduciendo su resultado original.
+LOW_HIST, HALF_HIST, WINDOW_HIST = 0.681, 133.0, 7.7
 
 # --- eventos de calibración (mismos que optimizador.py) --------------
 EVENTOS_CAL = [
@@ -106,7 +110,7 @@ def cargar_cluster():
         end = int(datetime.datetime.fromisoformat(
             ev["snap"] + "T20:00:00-06:00").timestamp() * 1000)
         velas[ev["nombre"]] = v13.fetch_candles_range(
-            end - int(v13.WINDOW_DAYS * 24) * 3600000, end)
+            end - int(WINDOW_HIST * 24) * 3600000, end)
         print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
     with open(CACHE_CLUSTER, "w") as f:
         json.dump({"velas": velas, "rubik": rubik}, f)
@@ -115,19 +119,19 @@ def cargar_cluster():
 
 def entries_de(candles, rubik, freeze_ms):
     return v13.build_entries(candles, rubik, freeze_ms,
-                             half_life_h=v13.HALF_LIFE_H)
+                             half_life_h=HALF_HIST)
 
 
 def pred_cal(ev, candles, rubik, dead):
     """Predicho barrido (sin factor de realización) en un evento de
     calibración, convención continua de optimizador.py."""
-    desde = ev["freeze_ms"] - int(v13.WINDOW_DAYS * DAY)
+    desde = ev["freeze_ms"] - int(WINDOW_HIST * DAY)
     cs = [r for r in candles if int(r[0]) >= desde]
     entries = entries_de(cs, rubik, ev["freeze_ms"])
     s_low = ev.get("s_low", min(ev["precio"], ev["extremo"]))
     s_high = ev.get("s_high", max(ev["precio"], ev["extremo"]))
     pl, ps = v14.swept_notionals(entries, cs, ev["oi"], ev["precio"],
-                                 s_low, s_high, v13.lev_weights(),
+                                 s_low, s_high, v13.lev_weights(LOW_HIST),
                                  realization=1.0, dead_mass_return=dead)
     return pl if ev["lado"] == "longs" else ps
 
@@ -144,7 +148,7 @@ def pred_cluster(ev, candles, rubik, dead):
         ev["snap"] + "T20:00:00-06:00").timestamp() * 1000)
     entries = entries_de(candles, rubik, end)
     bands = v14.build_map(ev["precio"], snap["total_oi_usd"], entries,
-                          candles, v13.lev_weights(), span=0.5,
+                          candles, v13.lev_weights(LOW_HIST), span=0.5,
                           realization=1.0, dead_mass_return=dead)
     frac = snap["oi_usd"]["OKX"] / snap["total_oi_usd"]
     lo_b = math.floor(ev["extremo"] / 500) * 500
@@ -163,7 +167,7 @@ def neto_cluster(ev, candles, rubik, dead):
         ev["snap"] + "T20:00:00-06:00").timestamp() * 1000)
     entries = entries_de(candles, rubik, end)
     bands = v14.build_map(ev["precio"], snap["total_oi_usd"], entries,
-                          candles, v13.lev_weights(), span=0.10,
+                          candles, v13.lev_weights(LOW_HIST), span=0.10,
                           realization=1.0, dead_mass_return=dead)
     up = sum(v["short_usd"] for b, v in bands.items() if b >= ev["precio"])
     down = sum(v["long_usd"] for b, v in bands.items() if b < ev["precio"])

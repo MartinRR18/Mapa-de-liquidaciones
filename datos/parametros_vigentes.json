@@ -1,0 +1,63 @@
+{
+  "fecha": "2026-12-22",
+  "esquema": "versión = estructura; parámetros = estado vigente aplicado con fecha (ciclo adoptado por Martin 2026-12-22)",
+  "regla_aplicacion": "Actualización amortiguada aprobada por Martin el 2026-12-22: v1 control fijo sin recalibrar (alpha 0); v1.1 y v1.2 a mitad de camino en low_frac entre el valor anterior (0.45 y 0.65) y el objetivo del post-ajuste; v1.3, v1.3.1 y v1.4 aplican el post-ajuste completo. El campo 'parametros' es lo aplicado y lo que leen los scripts vía src/parametros.py; 'objetivo_post_ajuste' conserva el resultado completo de etapa 2 sin aplicar directo. Motivo: el parámetro de masa lejana es efectivo y dependiente del régimen; todos los eventos son de diciembre 2026. Ver docs/integracion-parametros-2026-12-22.md.",
+  "parametros": {
+    "v1": {
+      "alpha": 0.0
+    },
+    "v1.1": {
+      "low_frac": 0.597476806640625
+    },
+    "v1.2": {
+      "low_frac": 0.7067489624023438
+    },
+    "v1.3": {
+      "low_frac": 0.7141574073074339,
+      "half_life_h": 208.33518545249413,
+      "window_days": 7.984028230084201
+    },
+    "v1.3.1": {
+      "low_frac": 0.7168543873274303,
+      "half_life_h": 202.03850566627128,
+      "window_days": 7.958334566765611,
+      "tilt": 0.009582873113763223
+    },
+    "v1.4": {
+      "low_frac": 0.6991994635995994,
+      "half_life_h": 202.23605982176852,
+      "window_days": 7.984028125705764,
+      "realization": 0.9524080323766715,
+      "dead": 0.8612766485349672
+    }
+  },
+  "objetivo_post_ajuste": {
+    "v1": {
+      "alpha": -1.5
+    },
+    "v1.1": {
+      "low_frac": 0.74495361328125
+    },
+    "v1.2": {
+      "low_frac": 0.7634979248046875
+    },
+    "v1.3": {
+      "low_frac": 0.7141574073074339,
+      "half_life_h": 208.33518545249413,
+      "window_days": 7.984028230084201
+    },
+    "v1.3.1": {
+      "low_frac": 0.7168543873274303,
+      "half_life_h": 202.03850566627128,
+      "window_days": 7.958334566765611,
+      "tilt": 0.009582873113763223
+    },
+    "v1.4": {
+      "low_frac": 0.6991994635995994,
+      "half_life_h": 202.23605982176852,
+      "window_days": 7.984028125705764,
+      "realization": 0.9524080323766715,
+      "dead": 0.8612766485349672
+    }
+  }
+}

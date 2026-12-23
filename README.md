@@ -17,7 +17,8 @@ y con trabajo extra. Esta v1 es el mapa estimado, corriendo.
 - `datos/snapshots/` — congelamientos fechados de cada versión (la
   evidencia para calificar barridos fuera de muestra).
 - `datos/historicos/` — series del recolector horario (OI por venue,
-  ratios long/short) y backfills.
+  ratios long/short, funding OKX 8h e Hyperliquid 1h desde el
+  22 dic 2026) y backfills.
 - `datos/` — datos de calibración y resultados de comparaciones.
 
 Versiones v1 a v1.3.1 corren en paralelo; las congeladas no se tocan.
@@ -216,23 +217,25 @@ importable: `from grafico import mostrar_mapa_liquidez`.
    (El gráfico `grafico.py` ya cubre la vista mapa de calor manual.)
 4. V2 Hyperliquid exacto por escaneo de wallets, separado del estimado.
 
-## Guía de archivos (actualizada 20 dic 2026)
+## Guía de archivos (actualizada 22 dic 2026)
 
 ### Código (`src/`) — todo corre con Python 3.8+, sin claves
 En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
 
 | Archivo | Qué hace | Cómo correrlo |
 |---|---|---|
-| `mapa_liquidez.py` | v1: entradas 24h, tiers 5x–100x. Control congelado. | `py src\mapa_liquidez.py` |
-| `mapa_liquidez_v11.py` | v1.1: ventana 7d, decaimiento 72h, 45% en 1x–3x. | `py src\mapa_liquidez_v11.py` |
-| `mapa_liquidez_v12.py` | v1.2: igual a v1.1 con 65% en 1x–3x. **Default del gráfico.** | `py src\mapa_liquidez_v12.py` |
-| `mapa_liquidez_v13.py` | v1.3: parámetros Optuna (68.1% bajo, vida media 133h, ventana 7.7d). | `py src\mapa_liquidez_v13.py` |
-| `mapa_liquidez_v131.py` | v1.3.1: v1.3 + asimetría long/short (tilt 0.036). | `py src\mapa_liquidez_v131.py` |
-| `mapa_liquidez_v14.py` | v1.4 CANDIDATA: base v1.3 + factor de realización 0.96 + masa muerta que regresa 0.85. Ajuste in-sample; no es default. Ver `docs/v14-candidata-y-prueba-2026-12-17.md`. | `py src\mapa_liquidez_v14.py` |
+| `mapa_liquidez.py` | v1: entradas 24h, tiers 5x–100x. Control fijo sin recalibrar (alpha 0). | `py src\mapa_liquidez.py` |
+| `mapa_liquidez_v11.py` | v1.1: ventana 7d, decaimiento 72h, masa lejana según parámetros vigentes (59.7% desde 22 dic 2026, actualización amortiguada; histórico 45%). | `py src\mapa_liquidez_v11.py` |
+| `mapa_liquidez_v12.py` | v1.2: igual a v1.1 con más masa lejana (70.7% desde 22 dic 2026, amortiguado; histórico 65%). **Default del gráfico.** | `py src\mapa_liquidez_v12.py` |
+| `mapa_liquidez_v13.py` | v1.3: parámetros vigentes (71.4% masa lejana, vida media 208h, ventana 7.98d desde 22 dic 2026; Optuna original 68.1%/133h/7.7d). | `py src\mapa_liquidez_v13.py` |
+| `mapa_liquidez_v131.py` | v1.3.1: v1.3 + asimetría long/short (tilt 0.0096 desde 22 dic 2026; original 0.036). | `py src\mapa_liquidez_v131.py` |
+| `mapa_liquidez_v14.py` | v1.4 CANDIDATA: base v1.3 + factor de realización 0.952 + masa muerta que regresa 0.861 (desde 22 dic 2026). No es default. Ver `docs/v14-candidata-y-prueba-2026-12-17.md`. | `py src\mapa_liquidez_v14.py` |
+| `post_ajuste.py` | Etapa 2 del ciclo adoptado 22 dic 2026 (versión = estructura): recalibra v1–v1.4 con toda la historia (9 unidades desde la noche del 22 dic: cluster como una, evento tardío 20→21 peso 0.5, squeeze 21→22 peso 1.0 en escala histórica 11.6%), ajuste global + leave-one-out. Guarda `datos/post_ajuste_2026-12-22-noche.json` y `docs/post-ajuste-2026-12-22-noche.md`; no sobrescribe `datos/parametros_vigentes.json` (aplicar el objetivo lo decide Martin). Requiere numpy. |
+| `parametros.py` | Lee `datos/parametros_vigentes.json` y entrega a cada versión su estado aplicado; si falta, cada script usa sus constantes históricas. No se corre solo. | — |
 | `prueba_v14.py` | Prueba de la v1.4 contra los 6 eventos de calibración + cluster 14–16 dic (1 episodio), ajuste y leave-one-out. Guarda `datos/v14_prueba_resultados.json`. | `py src\prueba_v14.py` |
 | `grafico.py` | Mapa de calor HTML de las últimas 24h. `--version 1\|11\|12\|13\|131`, `--no-abrir` para no abrir navegador. | `py src\grafico.py --version 12` |
 | `hyperliquid_escaneo.py` | Escaneo exacto diario Hyperliquid: top 5,000 carteras por valor de cuenta, posiciones BTC reales agregadas (sin direcciones) en `datos/historicos/hyperliquid_escaneo_<fecha>.json`. `--top`, `--ritmo`, `--salida`, `--forzar`. Ver `docs/hyperliquid-escaneo-diario.md`. | `py src\hyperliquid_escaneo.py` |
-| `recolector_datos.py` | Recolector horario (6 venues + ratios LS). `--backfill` baja historial OKX. | `py src\recolector_datos.py` |
+| `recolector_datos.py` | Recolector horario (6 venues + ratios LS + funding vigente OKX intervalo 8h e Hyperliquid intervalo 1h con prima, crudos con su intervalo; normalizar al analizar, no comparar crudos). `--backfill` baja historial OKX. | `py src\recolector_datos.py` |
 | `recolector_pc.py` | Recolector para PC: suma Binance y Bybit, escribe `snapshots_pc.jsonl`. Ver `docs/LEEME-recolector-pc.md`. | `py src\recolector_pc.py` |
 | `fusionar_snapshots.py` | Fusiona serie principal y serie PC por hora (gana la fila con más venues). | `py src\fusionar_snapshots.py` |
 | `indice_snapshots.py` | Regenera `datos/indice_snapshots.csv` desde los snapshots congelados. | `py src\indice_snapshots.py` |
@@ -243,10 +246,11 @@ En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
 
 Cada versión del mapa imprime precio, OI por venue, bandas y resumen
 arriba/abajo, y guarda `mapa_hoy*.json` en la raíz del proyecto.
-Las versiones congeladas no se editan: los cambios entran en una
-versión nueva y deben pasar la regla de aceptación de Martin
-(mejora en todos los eventos, ninguno empeora >25% vs la padre,
-estabilidad leave-one-out).
+Esquema vigente (22 dic 2026): versión = estructura; una versión
+nueva solo entra si agrega un elemento estructural distinto. Cada
+estructura se recalibra con toda la historia (etapa 2) y el estado
+aplicado vive fechado en `datos/parametros_vigentes.json`; cada foto
+guarda los parámetros con los que predijo.
 
 ### Datos (`datos/`)
 - `datos/snapshots/mapa_snapshot_<fecha>_2000_v*.json` — congelamiento
@@ -257,6 +261,9 @@ estabilidad leave-one-out).
   medida de posiciones BTC en Hyperliquid (solo agregados).
 - `datos/historicos/snapshots_pc.jsonl` — serie horaria de la PC (si corre).
 - `datos/historicos/okx_ls_ratio_1h.csv`, `okx_rubik_oi_1h.csv` — backfills OKX.
+- `datos/parametros_vigentes.json` — estado aplicado fechado por estructura que leen los scripts vía `src/parametros.py` (regla amortiguada 22 dic 2026: v1 control, v1.1/v1.2 a mitad de camino, v1.3+ completo; objetivo completo en `objetivo_post_ajuste`).
+- `datos/post_ajuste_2026-12-22.json` — resultados del post-ajuste del 22 dic 2026 (mañana, 8 unidades).
+- `datos/post_ajuste_2026-12-22-noche.json` — post-ajuste de la noche del 22 dic 2026 (9 unidades, con el squeeze 21→22 dic; objetivo sin aplicar).
 - `datos/calibracion_datos.json`, `comparacion_datos.json`,
   `variantes_resultados.json` — resultados de calibración/ablaciones.
 
@@ -264,6 +271,10 @@ estabilidad leave-one-out).
 - `propuesta-general-y-variantes.md` — diseño, regla de aceptación, ablations.
 - `hitos-y-rendimiento.md` — historia y errores por versión.
 - `protocolo-calificacion-2026-12-17.md` — protocolo vigente desde el 17 dic 2026: escala principal contra liquidaciones OKX reales de CoinGlass; el 11.6% queda como referencia histórica.
+- `post-ajuste-2026-12-22.md` — etapa 2 del ciclo (mañana): recalibración de las seis estructuras con toda la historia, ajuste global y LOO.
+- `calificacion-evento-2026-12-22.md` — etapa 1 del squeeze alcista 21→22 dic (máximo $49,577.9): nivel y dirección por separado, escala principal OKX real.
+- `post-ajuste-2026-12-22-noche.md` — etapa 2 de la noche del 22 dic: recalibración con 9 unidades; objetivo sin aplicar al congelamiento.
+- `integracion-parametros-2026-12-22.md` — aplicación amortiguada aprobada: valores por versión, régimen, Hyperliquid y v1 control.
 - `v14-candidata-y-prueba-2026-12-17.md` — v1.4 candidata, parámetros, prueba y veredicto in-sample.
 - `hyperliquid-piloto-2026-12-17.md` — piloto de posiciones reales: apalancamiento declarado vs distancia a liquidación.
 - `hyperliquid-escaneo-diario.md` — diseño, ritmo, límites y sesgos del escaneo exacto diario (aprobado 20 dic 2026).

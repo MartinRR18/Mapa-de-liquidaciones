@@ -25,6 +25,15 @@ LOW_FRAC = 0.681
 HALF_LIFE_H = 133.0
 WINDOW_DAYS = 7.7
 TILT = 0.036
+try:
+    from parametros import cargar as _cargar_params
+    _P, PARAMS_FECHA = _cargar_params("v1.3.1")
+except Exception:
+    _P, PARAMS_FECHA = {}, None
+LOW_FRAC = _P.get("low_frac", LOW_FRAC)
+HALF_LIFE_H = _P.get("half_life_h", HALF_LIFE_H)
+WINDOW_DAYS = _P.get("window_days", WINDOW_DAYS)
+TILT = _P.get("tilt", TILT)
 MM = v11.MM
 
 
@@ -113,7 +122,8 @@ def main():
         "price": price, "oi_total_usd": oi_total,
         "oi_por_venue": oi_por_venue,
         "window_days": WINDOW_DAYS, "half_life_h": HALF_LIFE_H,
-        "low_lev_fraction": LOW_FRAC, "ls_ratio_okx": ratio,
+        "low_lev_fraction": LOW_FRAC, "parametros_fecha": PARAMS_FECHA,
+        "ls_ratio_okx": ratio,
         "tilt": TILT, "low_frac_longs": lf_l, "low_frac_shorts": lf_s,
         "entries_n": len(entries),
         "bands": {str(b): v for b, v in sorted(bands.items())},

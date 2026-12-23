@@ -93,6 +93,16 @@ LOW_LEV_FRACTION = 0.45
 # Reparto de la fracción baja entre 1x/2x/3x (supuesto: quien usa
 # apalancamiento bajo en perps tiende a usar algo, no 1x puro).
 LOW_LEV_SPLIT = {1: 0.25, 2: 0.35, 3: 0.40}
+# Estado vigente aplicado (datos/parametros_vigentes.json);
+# sin ese archivo quedan las constantes históricas de arriba.
+try:
+    from parametros import cargar as _cargar_params
+    _P, PARAMS_FECHA = _cargar_params("v1.1")
+except Exception:
+    _P, PARAMS_FECHA = {}, None
+LOW_LEV_FRACTION = _P.get("low_frac", LOW_LEV_FRACTION)
+HALF_LIFE_H = _P.get("half_life_h", HALF_LIFE_H)
+WINDOW_DAYS = _P.get("window_days", WINDOW_DAYS)
 
 # Ponderación por ΔOI: f(r) = clamp(1 + DOI_K * r, DOI_FLOOR, DOI_CAP)
 # con r = ΔOI/OI horario (serie Rubik). En la ventana del backtest
@@ -408,6 +418,7 @@ def main():
                    "band_usd": args.band, "span": args.span,
                    "window_days": args.dias, "half_life_h": HALF_LIFE_H,
                    "low_lev_fraction": LOW_LEV_FRACTION,
+                   "parametros_fecha": PARAMS_FECHA,
                    "lev_weights": {str(k): v for k, v in weights.items()},
                    "entries_n": len(entries),
                    "bands": {str(k): v for k, v in sorted(bands.items())},
