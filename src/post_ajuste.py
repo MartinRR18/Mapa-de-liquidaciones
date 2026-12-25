@@ -78,7 +78,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DAY = 24 * 3600 * 1000
 CACHE = os.path.join(HERE, "post_ajuste_cache.json")
-FECHA = "2026-12-22-noche"
+FECHA = "2026-12-24"
 LAMBDA_REG = 0.02
 PESO_TARDIO = 0.5
 
@@ -118,6 +118,15 @@ EV21 = {"nombre": "20->21 dic (tardío)", "snap": "2026-12-20",
 EV22 = {"nombre": "21->22 dic squeeze", "snap": "2026-12-21",
         "precio": 44983, "extremo": 49577.9, "lado": "shorts",
         "real": 256148221.382643 * 0.116, "ls": 2.79}
+# Evento 23->24 dic 2026: barrido alcista, máximo OKX 15m $49,970
+# (24 dic 10:15 CST) desde foto $47,086/$47,051. CoinGlass lectura
+# 20:08-20:09 CST: shorts BTC 24h $135.580M, OKX shorts $4.288M
+# (3.2%, escala principal etapa 1). Para recalibrar se usa la escala
+# histórica 11.6% ($15.727M), misma vara que cluster, 20->21 y
+# 21->22 dic. Bandas de shorts 47,500-49,500.
+EV24 = {"nombre": "23->24 dic squeeze", "snap": "2026-12-23",
+        "precio": 47086, "extremo": 49970, "lado": "shorts",
+        "real": 135579741.8136225 * 0.116, "ls": 2.38}
 
 
 def ts_cst(fecha):
@@ -148,7 +157,7 @@ def cargar_datos():
         with open(CACHE) as f:
             c = json.load(f)
         velas = c["velas"]
-        faltan = [ev for ev in CLUSTER + [EV21, EV22]
+        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24]
                   if ev["nombre"] not in velas]
         for ev in faltan:
             end = ts_cst(ev["snap"])
@@ -163,7 +172,7 @@ def cargar_datos():
         c = json.load(f)
     velas = dict(c["velas"])
     rubik = {int(k): v for k, v in c["rubik"].items()}
-    for ev in CLUSTER + [EV21, EV22]:
+    for ev in CLUSTER + [EV21, EV22, EV24]:
         end = ts_cst(ev["snap"])
         velas[ev["nombre"]] = v11.fetch_candles_range(end - 12 * DAY, end)
         print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
@@ -190,7 +199,7 @@ def cargar_eventos():
     for ev in eventos:
         ev["tipo"] = "cal"
     bandas = []
-    for ev in CLUSTER + [EV21, EV22]:
+    for ev in CLUSTER + [EV21, EV22, EV24]:
         e = dict(ev)
         e["tipo"] = "bandas"
         e["freeze_ms"] = ts_cst(ev["snap"])
@@ -322,30 +331,35 @@ def predecir(version, params, ev, pre, ls):
 ESTRUCTURAS = {
     "v1": {"vigentes": {"alpha": 0.0},
            "cotas": {"alpha": (-1.5, 1.5)}, "escalas": {"alpha": 0.5}},
-    "v1.1": {"vigentes": {"low_frac": 0.45},
+    "v1.1": {"vigentes": {"low_frac": 0.597476806640625},
              "cotas": {"low_frac": (0.30, 0.85)},
              "escalas": {"low_frac": 0.1}},
-    "v1.2": {"vigentes": {"low_frac": 0.65},
+    "v1.2": {"vigentes": {"low_frac": 0.7067489624023438},
              "cotas": {"low_frac": (0.30, 0.85)},
              "escalas": {"low_frac": 0.1}},
-    "v1.3": {"vigentes": {"low_frac": 0.681, "half_life_h": 133.0,
-                          "window_days": 7.7},
+    "v1.3": {"vigentes": {"low_frac": 0.7141574073074339,
+                          "half_life_h": 208.33518545249413,
+                          "window_days": 7.984028230084201},
              "cotas": {"low_frac": (0.30, 0.85),
                        "half_life_h": (24.0, 336.0),
                        "window_days": (3.0, 10.0)},
              "escalas": {"low_frac": 0.1, "half_life_h": None,
                          "window_days": 3.0}},
-    "v1.3.1": {"vigentes": {"low_frac": 0.681, "half_life_h": 133.0,
-                            "window_days": 7.7, "tilt": 0.036},
+    "v1.3.1": {"vigentes": {"low_frac": 0.7168543873274303,
+                            "half_life_h": 202.03850566627128,
+                            "window_days": 7.958334566765611,
+                            "tilt": 0.009582873113763223},
                "cotas": {"low_frac": (0.30, 0.85),
                          "half_life_h": (24.0, 336.0),
                          "window_days": (3.0, 10.0),
                          "tilt": (0.0, 0.15)},
                "escalas": {"low_frac": 0.1, "half_life_h": None,
                            "window_days": 3.0, "tilt": 0.05}},
-    "v1.4": {"vigentes": {"low_frac": 0.681, "half_life_h": 133.0,
-                          "window_days": 7.7, "realization": 0.96,
-                          "dead": 0.85},
+    "v1.4": {"vigentes": {"low_frac": 0.6991994635995994,
+                          "half_life_h": 202.23605982176852,
+                          "window_days": 7.984028125705764,
+                          "realization": 0.9524080323766715,
+                          "dead": 0.8612766485349672},
              "cotas": {"low_frac": (0.30, 0.85),
                        "half_life_h": (24.0, 336.0),
                        "window_days": (3.0, 10.0),
@@ -370,8 +384,8 @@ class Evaluador:
                     for ev in cal + bandas}
         self.unidades = ([ev["nombre"] for ev in cal]
                          + ["cluster 14-16 dic", EV21["nombre"],
-                            EV22["nombre"]])
-        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0]
+                            EV22["nombre"], EV24["nombre"]])
+        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0]
 
     def factores(self, version, params):
         f = [predecir(version, params, ev, self.pre[ev["nombre"]], self.ls) / ev["real"]
@@ -384,7 +398,10 @@ class Evaluador:
         f22 = (predecir(version, params, self.bandas[4],
                         self.pre[EV22["nombre"]], self.ls)
                / self.bandas[4]["real"])
-        return f + [geo(f_cl), f21, f22], f_cl
+        f24 = (predecir(version, params, self.bandas[5],
+                        self.pre[EV24["nombre"]], self.ls)
+               / self.bandas[5]["real"])
+        return f + [geo(f_cl), f21, f22, f24], f_cl
 
     def objetivo(self, version, params, idx=None):
         f, _ = self.factores(version, params)
@@ -473,7 +490,7 @@ def main():
     ls = cargar_ls()
     ev_ = Evaluador(velas, rubik, ls, cal, bandas)
     resultados = {}
-    print(f"Post-ajuste {FECHA}: 9 unidades (cluster=1, "
+    print(f"Post-ajuste {FECHA}: 10 unidades (cluster=1, "
           f"20->21 dic peso {PESO_TARDIO}), lambda_reg={LAMBDA_REG}")
     for version, est in ESTRUCTURAS.items():
         antes = dict(est["vigentes"])
@@ -515,7 +532,7 @@ def main():
 
     salida = {"fecha": FECHA, "unidades": ev_.unidades,
               "pesos": ev_.pesos, "lambda_reg": LAMBDA_REG,
-              "nota": "Etapa 2 post-ajuste noche 22 dic; ajuste global in-sample + "
+              "nota": "Etapa 2 post-ajuste 24 dic; ajuste global in-sample + "
                       "LOO honesto. Evento 20->21 dic tardío peso "
                       f"{PESO_TARDIO}.",
               "versiones": resultados}
@@ -536,15 +553,15 @@ def main():
 
 def escribir_doc(ev_, resultados):
     L = []
-    L.append("# Post-ajuste noche 22 dic 2026 — etapa 2 del ciclo\n")
+    L.append("# Post-ajuste 24 dic 2026 — etapa 2 del ciclo\n")
     L.append("Esquema adoptado por Martin el 2026-12-22: **versión = "
              "estructura**; recalibrar no crea versión nueva. Etapa 1: "
              "calificación real de la predicción congelada contra "
              "liquidaciones reales. Etapa 2 (este documento): cada "
              "estructura se optimiza/recalibra con **toda la historia** "
              "y se reporta su ajuste global actualizado. Esta corrida "
-             "es la de la noche del 22 dic, después de calificar el "
-             "squeeze 21→22 dic; **no** sobrescribe "
+             "es la del 24 dic, después de calificar el barrido alcista "
+             "23→24 dic; **no** sobrescribe "
              "`datos/parametros_vigentes.json`: aplicar el objetivo "
              "nuevo al congelamiento lo decide Martin.\n")
     L.append("Historia: 6 eventos de calibración (3, 4, 6, 7, 9, 10 "
@@ -554,12 +571,16 @@ def escribir_doc(ev_, resultados):
              "`docs/calificacion-evento-2026-12-21-preliminar.md`) + "
              "squeeze 21→22 dic con **peso 1.0** (CoinGlass 20:06 CST, "
              "shorts BTC 24h $256.148M, escala histórica 11.6% = "
-             "$29.713M para no mezclar varas; la escala principal de "
-             "etapa 1, OKX real $11.344M, va en la calificación). "
-             "Total 9 unidades. Objetivo: media ponderada de "
+             "$29.713M) + barrido alcista 23→24 dic con **peso 1.0** "
+             "(CoinGlass 20:08-20:09 CST, shorts BTC 24h $135.580M, "
+             "escala histórica 11.6% = $15.727M; la escala principal "
+             "de etapa 1, OKX real $4.288M, va en la calificación). "
+             "Total 10 unidades. Los parámetros de partida (antes) "
+             "son los vigentes aplicados desde el 22 dic "
+             "(`datos/parametros_vigentes.json`, estado amortiguado). Objetivo: media ponderada de "
              "(ln predicho/real)², regularizada hacia los parámetros "
              "vigentes (λ=0.02). Solo se mueven los parámetros de cada "
-             "estructura; no se reoptimizan los pesos por tier (con 9 "
+             "estructura; no se reoptimizan los pesos por tier (con 10 "
              "unidades eso memorizaría la muestra). En v1 se permite "
              "un solo grado de libertad: inclinación alpha de los "
              "pesos 5x–100x. El **factor** es predicho/real: 1.00x "
@@ -608,6 +629,10 @@ def escribir_doc(ev_, resultados):
              "11.6% por comparabilidad con cluster y 20→21 dic; en "
              "escala principal OKX real su factor es 2.62x mayor "
              "para todas las versiones (el orden no cambia).")
+    L.append("- El barrido 23→24 dic entró igual, en escala "
+             "histórica 11.6%; en escala principal OKX real "
+             "($4.288M, 3.2% de los shorts BTC) su factor de etapa 1 "
+             "es 3.67x mayor para todas las versiones.")
     L.append("- En v1 la inclinación alpha pegó contra su cota "
              "(-1.5): ni inclinando todos los pesos hacia "
              "apalancamiento bajo su estructura (entradas 24h, sin "
