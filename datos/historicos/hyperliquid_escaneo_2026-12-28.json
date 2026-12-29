@@ -1,0 +1,187 @@
+{
+  "fecha": "2026-12-28",
+  "inicio": "2026-12-28T19:20:46-06:00",
+  "fin": "2026-12-28T19:57:07-06:00",
+  "duracion_seg": 2181.5,
+  "zona_horaria": "America/Mexico_City",
+  "top_solicitado": 5000,
+  "universo_leaderboard": 48919,
+  "valor_cuenta_minimo_top_usd": 357920.5,
+  "ritmo_llamadas_por_seg": 6.0,
+  "mark_btc_usd": 49065.0,
+  "mark_btc_fin_usd": 49041.0,
+  "oi_btc_una_cara": 52456.0,
+  "oi_usd_una_cara": 2573753611.54,
+  "completo": true,
+  "rate_limit": false,
+  "carteras_leidas": 5000,
+  "carteras_fallidas": 0,
+  "errores_por_tipo": {},
+  "posiciones_btc": {
+    "long": 347,
+    "short": 309
+  },
+  "notional_usd": {
+    "long": 891878394.96,
+    "short": 886823351.82,
+    "total": 1778701746.78
+  },
+  "cobertura_pct_oi_ambas_caras": 34.55,
+  "cobertura_long_pct_oi_una_cara": 34.65,
+  "cobertura_short_pct_oi_una_cara": 34.46,
+  "apalancamiento_declarado": {
+    "1x-3x": {
+      "usd": 102205970.89,
+      "pct_notional": 5.75
+    },
+    "4x-10x": {
+      "usd": 290298356.37,
+      "pct_notional": 16.32
+    },
+    "11x-20x": {
+      "usd": 639176861.42,
+      "pct_notional": 35.94
+    },
+    "21x-40x": {
+      "usd": 747020558.1,
+      "pct_notional": 42.0
+    },
+    ">40x": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "margen": {
+    "cross": {
+      "usd": 1548861439.76,
+      "pct_notional": 87.08
+    },
+    "isolated": {
+      "usd": 229840307.01,
+      "pct_notional": 12.92
+    },
+    "otro": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "distancia_liquidacion_pct_ponderada": {
+    "long": 29.18,
+    "short": 66.03,
+    "total": 48.4
+  },
+  "notional_cerca_liquidacion": {
+    "menor_2pct": {
+      "usd": 2830078.67,
+      "pct_notional_total": 0.16
+    },
+    "menor_5pct": {
+      "usd": 38587736.75,
+      "pct_notional_total": 2.17
+    },
+    "menor_10pct": {
+      "usd": 151981693.39,
+      "pct_notional_total": 8.54
+    }
+  },
+  "notional_sin_liquidation_px": {
+    "usd": 78635831.34,
+    "pct_notional_total": 4.42
+  },
+  "notional_con_liquidation_px_usd": 1700065915.44,
+  "bandas_500_liquidacion_real_pm15pct": {
+    "41500": {
+      "long_usd": 480408.76,
+      "short_usd": 0.0
+    },
+    "42000": {
+      "long_usd": 612675.0,
+      "short_usd": 0.0
+    },
+    "42500": {
+      "long_usd": 63142038.45,
+      "short_usd": 0.0
+    },
+    "43000": {
+      "long_usd": 6431829.67,
+      "short_usd": 0.0
+    },
+    "44000": {
+      "long_usd": 39748317.01,
+      "short_usd": 0.0
+    },
+    "44500": {
+      "long_usd": 21007367.82,
+      "short_usd": 0.0
+    },
+    "45000": {
+      "long_usd": 8413161.34,
+      "short_usd": 0.0
+    },
+    "45500": {
+      "long_usd": 1029651.0,
+      "short_usd": 0.0
+    },
+    "46000": {
+      "long_usd": 1961320.0,
+      "short_usd": 0.0
+    },
+    "46500": {
+      "long_usd": 39294544.78,
+      "short_usd": 0.0
+    },
+    "47000": {
+      "long_usd": 2286169.76,
+      "short_usd": 0.0
+    },
+    "47500": {
+      "long_usd": 15850762.2,
+      "short_usd": 0.0
+    },
+    "48000": {
+      "long_usd": 2830078.67,
+      "short_usd": 0.0
+    },
+    "50000": {
+      "long_usd": 0.0,
+      "short_usd": 7760349.07
+    },
+    "51000": {
+      "long_usd": 0.0,
+      "short_usd": 9781832.26
+    },
+    "51500": {
+      "long_usd": 0.0,
+      "short_usd": 233623.46
+    },
+    "52000": {
+      "long_usd": 0.0,
+      "short_usd": 11564988.09
+    },
+    "52500": {
+      "long_usd": 0.0,
+      "short_usd": 24927.92
+    },
+    "54000": {
+      "long_usd": 0.0,
+      "short_usd": 20754074.03
+    },
+    "54500": {
+      "long_usd": 0.0,
+      "short_usd": 4447482.79
+    },
+    "55000": {
+      "long_usd": 0.0,
+      "short_usd": 899264.59
+    },
+    "56000": {
+      "long_usd": 0.0,
+      "short_usd": 4829951.91
+    }
+  },
+  "notional_fuera_pm15pct_usd": {
+    "long": 610154239.16,
+    "short": 826526857.69
+  },
+  "nota": "Agregados de posiciones BTC reales del top por valor de cuenta en Hyperliquid; sin direcciones. Un solo exchange, sesgo a carteras grandes; margen cruzado desacopla apalancamiento declarado de distancia a liquidación. Ver docs/hyperliquid-escaneo-diario.md."
+}
