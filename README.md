@@ -243,6 +243,8 @@ En Windows usa `py src\<archivo>.py`; en Linux/macOS `python3 src/<archivo>.py`.
 | `variantes.py` | Ablaciones A–E contra la regla de aceptación. | `py src\variantes.py` |
 | `calibracion.py` | Calibración de pesos por tier (requiere scipy+numpy). | `py src\calibracion.py` |
 | `comparar.py` | Compara versiones contra eventos conocidos. | `py src\comparar.py` |
+| `recolector_liquidaciones_okx.py` | Liquidaciones REALES BTC de OKX (REST público sin clave, retención ~24h, es un piso: OKX no publica el total) a `datos/liquidaciones_okx_btc.jsonl`. Una pasada desde la última foto v1.2 o `--bucle 60`; ante 429 se detiene. Ver `docs/liquidaciones-tiempo-real-y-centro-masa-2026-12-30.md`. | `py src\recolector_liquidaciones_okx.py` |
+| `centro_masa.py` | Centro de masa arriba/abajo + tirón neto + imanes + absorción real OKX por banda desde la foto (default última v1.2). `--foto`, `--precio-actual`, `--json`. | `py src\centro_masa.py` |
 
 Cada versión del mapa imprime precio, OI por venue, bandas y resumen
 arriba/abajo, y guarda `mapa_hoy*.json` en la raíz del proyecto.

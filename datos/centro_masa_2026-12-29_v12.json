@@ -1,0 +1,271 @@
+{
+  "foto": "mapa_snapshot_2026-12-29_2000_v12.json",
+  "version": "1.2",
+  "generated": "2026-12-30T02:00:14+0000",
+  "centro_masa": {
+    "precio_foto": 48174.0,
+    "arriba_shorts": {
+      "masa_usd": 125965802.40427744,
+      "centro_masa_precio": 50752.726175591706,
+      "distancia_desde_foto_usd": 2578.726175591706,
+      "distancia_desde_foto_pct": 5.352941785178117,
+      "distancia_media_ponderada_usd": 2578.7261755917093,
+      "momento_usd_por_dolar": 324831311889.3233,
+      "banda_iman_nivel_centro": 50750.0,
+      "banda_iman_masa_usd": 24881373.35727896,
+      "dentro_1pct_usd": 3356033.756374867,
+      "dentro_2pct_usd": 10937948.96119324,
+      "dentro_3pct_usd": 21051681.879233286,
+      "dentro_5pct_usd": 48689326.395197
+    },
+    "abajo_longs": {
+      "masa_usd": 132903231.05216342,
+      "centro_masa_precio": 46140.698984938164,
+      "distancia_desde_foto_usd": -2033.3010150618356,
+      "distancia_desde_foto_pct": -4.220743585880009,
+      "distancia_media_ponderada_usd": 2033.301015061838,
+      "momento_usd_por_dolar": 270232274603.36188,
+      "banda_iman_nivel_centro": 47250.0,
+      "banda_iman_masa_usd": 26185297.401881065,
+      "dentro_1pct_usd": 14314813.736101361,
+      "dentro_2pct_usd": 40500111.13798243,
+      "dentro_3pct_usd": 61276713.51728832,
+      "dentro_5pct_usd": 85366749.13715094
+    },
+    "neto": {
+      "masa_arriba_sobre_abajo": 0.9478009030106793,
+      "tiron_neto_usd": 210.91374490394057,
+      "indice_neto_momento": 0.09175328238074366
+    }
+  },
+  "absorcion": {
+    "centro_masa_restante_estimado": {
+      "precio_foto": 48174.0,
+      "arriba_shorts": {
+        "masa_usd": 121021564.11749744,
+        "centro_masa_precio": 50842.65841391194,
+        "distancia_desde_foto_usd": 2668.658413911937,
+        "distancia_desde_foto_pct": 5.539623892373348,
+        "distancia_media_ponderada_usd": 2668.658413911941,
+        "momento_usd_por_dolar": 322965215346.943,
+        "banda_iman_nivel_centro": 50750.0,
+        "banda_iman_masa_usd": 24881373.35727896,
+        "dentro_1pct_usd": 1392464.334764868,
+        "dentro_2pct_usd": 5993710.674413241,
+        "dentro_3pct_usd": 16107443.59245329,
+        "dentro_5pct_usd": 43745088.108417004
+      },
+      "abajo_longs": {
+        "masa_usd": 131692857.44178343,
+        "centro_masa_precio": 46125.908088016135,
+        "distancia_desde_foto_usd": -2048.0919119838654,
+        "distancia_desde_foto_pct": -4.25144665583897,
+        "distancia_media_ponderada_usd": 2048.091911983865,
+        "momento_usd_por_dolar": 269719076192.56076,
+        "banda_iman_nivel_centro": 47250.0,
+        "banda_iman_masa_usd": 26185297.401881065,
+        "dentro_1pct_usd": 13104440.125721361,
+        "dentro_2pct_usd": 39289737.52760243,
+        "dentro_3pct_usd": 60066339.90690832,
+        "dentro_5pct_usd": 84156375.52677095
+      },
+      "neto": {
+        "masa_arriba_sobre_abajo": 0.9189683212014488,
+        "tiron_neto_usd": 210.69687604627637,
+        "indice_neto_momento": 0.08983895796542003
+      }
+    },
+    "desde_ts_ms": 1798596014000,
+    "eventos": 1016,
+    "ultimo_evento_ts_ms": 1798639755062,
+    "real_long_usd": 2068628.0871099979,
+    "real_short_usd": 4957483.1287400015,
+    "filas": [
+      {
+        "banda_piso": 43000.0,
+        "lado": "long",
+        "estimado_usd": 1792990.135590761,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 1792990.135590761
+      },
+      {
+        "banda_piso": 43500.0,
+        "lado": "long",
+        "estimado_usd": 10836195.264474064,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 10836195.264474064
+      },
+      {
+        "banda_piso": 44000.0,
+        "lado": "long",
+        "estimado_usd": 6412866.043308899,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 6412866.043308899
+      },
+      {
+        "banda_piso": 44500.0,
+        "lado": "long",
+        "estimado_usd": 9276289.977636032,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 9276289.977636032
+      },
+      {
+        "banda_piso": 45000.0,
+        "lado": "long",
+        "estimado_usd": 7507162.773309691,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 7507162.773309691
+      },
+      {
+        "banda_piso": 45500.0,
+        "lado": "long",
+        "estimado_usd": 11710977.72069304,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 11710977.72069304
+      },
+      {
+        "banda_piso": 46000.0,
+        "lado": "long",
+        "estimado_usd": 24090035.61986262,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 24090035.61986262
+      },
+      {
+        "banda_piso": 46500.0,
+        "lado": "long",
+        "estimado_usd": 20776602.379305895,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 20776602.379305895
+      },
+      {
+        "banda_piso": 47000.0,
+        "lado": "long",
+        "estimado_usd": 26185297.401881065,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 26185297.401881065
+      },
+      {
+        "banda_piso": 47500.0,
+        "lado": "long",
+        "estimado_usd": 14314813.736101361,
+        "real_okx_usd": 1210373.6103800004,
+        "absorbido_pct_del_estimado": 8.455391964531742,
+        "restante_estimado_usd": 13104440.125721361
+      },
+      {
+        "banda_piso": 47500.0,
+        "lado": "short",
+        "estimado_usd": 0.0,
+        "real_okx_usd": 13244.841960000002,
+        "absorbido_pct_del_estimado": null,
+        "restante_estimado_usd": 0.0
+      },
+      {
+        "banda_piso": 48000.0,
+        "lado": "long",
+        "estimado_usd": 0.0,
+        "real_okx_usd": 406291.79663000023,
+        "absorbido_pct_del_estimado": null,
+        "restante_estimado_usd": 0.0
+      },
+      {
+        "banda_piso": 48000.0,
+        "lado": "short",
+        "estimado_usd": 3356033.756374867,
+        "real_okx_usd": 1963569.4216099991,
+        "absorbido_pct_del_estimado": 58.508631442700825,
+        "restante_estimado_usd": 1392464.334764868
+      },
+      {
+        "banda_piso": 48500.0,
+        "lado": "long",
+        "estimado_usd": 0.0,
+        "real_okx_usd": 451962.68010000006,
+        "absorbido_pct_del_estimado": null,
+        "restante_estimado_usd": 0.0
+      },
+      {
+        "banda_piso": 48500.0,
+        "lado": "short",
+        "estimado_usd": 7581915.204818372,
+        "real_okx_usd": 2980668.8651699983,
+        "absorbido_pct_del_estimado": 39.312875238643635,
+        "restante_estimado_usd": 4601246.339648373
+      },
+      {
+        "banda_piso": 49000.0,
+        "lado": "short",
+        "estimado_usd": 10113732.918040048,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 10113732.918040048
+      },
+      {
+        "banda_piso": 49500.0,
+        "lado": "short",
+        "estimado_usd": 9250481.81075528,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 9250481.81075528
+      },
+      {
+        "banda_piso": 50000.0,
+        "lado": "short",
+        "estimado_usd": 18387162.705208432,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 18387162.705208432
+      },
+      {
+        "banda_piso": 50500.0,
+        "lado": "short",
+        "estimado_usd": 24881373.35727896,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 24881373.35727896
+      },
+      {
+        "banda_piso": 51000.0,
+        "lado": "short",
+        "estimado_usd": 17702140.45893552,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 17702140.45893552
+      },
+      {
+        "banda_piso": 51500.0,
+        "lado": "short",
+        "estimado_usd": 15993788.197891848,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 15993788.197891848
+      },
+      {
+        "banda_piso": 52000.0,
+        "lado": "short",
+        "estimado_usd": 9462448.360819453,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 9462448.360819453
+      },
+      {
+        "banda_piso": 52500.0,
+        "lado": "short",
+        "estimado_usd": 9236725.634154653,
+        "real_okx_usd": 0.0,
+        "absorbido_pct_del_estimado": 0.0,
+        "restante_estimado_usd": 9236725.634154653
+      }
+    ],
+    "nota": "Real = solo OKX (piso, OKX no publica el total). Restante = max(0, estimado-real), no es masa viva: entran posiciones nuevas y otras cierran sin liquidarse."
+  }
+}

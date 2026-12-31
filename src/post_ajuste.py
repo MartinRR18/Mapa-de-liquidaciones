@@ -78,7 +78,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DAY = 24 * 3600 * 1000
 CACHE = os.path.join(HERE, "post_ajuste_cache.json")
-FECHA = "2026-12-24"
+FECHA = "2026-12-30"
 LAMBDA_REG = 0.02
 PESO_TARDIO = 0.5
 
@@ -127,6 +127,16 @@ EV22 = {"nombre": "21->22 dic squeeze", "snap": "2026-12-21",
 EV24 = {"nombre": "23->24 dic squeeze", "snap": "2026-12-23",
         "precio": 47086, "extremo": 49970, "lado": "shorts",
         "real": 135579741.8136225 * 0.116, "ls": 2.38}
+# Evento 29->30 dic 2026: barrido alcista, máximo OKX 15m $51,724.4
+# (30 dic 19:00 CST) desde foto $48,174. CoinGlass lectura
+# ~20:07-20:08 CST: shorts BTC 24h $351.30M (sección por exchange),
+# OKX shorts $8.26M (2.4%, escala principal etapa 1). Para
+# recalibrar se usa la escala histórica 11.6% ($40.751M), misma vara
+# que cluster, 20->21, 21->22 y 23->24 dic. Bandas de shorts
+# 48,500-51,500. Foto v1.3 OKX-only (frac_okx=1.0).
+EV30 = {"nombre": "29->30 dic squeeze", "snap": "2026-12-29",
+        "precio": 48174, "extremo": 51724.4, "lado": "shorts",
+        "real": 351.30e6 * 0.116, "ls": 2.08}
 
 
 def ts_cst(fecha):
@@ -157,7 +167,7 @@ def cargar_datos():
         with open(CACHE) as f:
             c = json.load(f)
         velas = c["velas"]
-        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24]
+        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24, EV30]
                   if ev["nombre"] not in velas]
         for ev in faltan:
             end = ts_cst(ev["snap"])
@@ -172,7 +182,7 @@ def cargar_datos():
         c = json.load(f)
     velas = dict(c["velas"])
     rubik = {int(k): v for k, v in c["rubik"].items()}
-    for ev in CLUSTER + [EV21, EV22, EV24]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30]:
         end = ts_cst(ev["snap"])
         velas[ev["nombre"]] = v11.fetch_candles_range(end - 12 * DAY, end)
         print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
@@ -199,7 +209,7 @@ def cargar_eventos():
     for ev in eventos:
         ev["tipo"] = "cal"
     bandas = []
-    for ev in CLUSTER + [EV21, EV22, EV24]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30]:
         e = dict(ev)
         e["tipo"] = "bandas"
         e["freeze_ms"] = ts_cst(ev["snap"])
@@ -384,8 +394,9 @@ class Evaluador:
                     for ev in cal + bandas}
         self.unidades = ([ev["nombre"] for ev in cal]
                          + ["cluster 14-16 dic", EV21["nombre"],
-                            EV22["nombre"], EV24["nombre"]])
-        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0]
+                            EV22["nombre"], EV24["nombre"],
+                            EV30["nombre"]])
+        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0, 1.0]
 
     def factores(self, version, params):
         f = [predecir(version, params, ev, self.pre[ev["nombre"]], self.ls) / ev["real"]
@@ -401,7 +412,10 @@ class Evaluador:
         f24 = (predecir(version, params, self.bandas[5],
                         self.pre[EV24["nombre"]], self.ls)
                / self.bandas[5]["real"])
-        return f + [geo(f_cl), f21, f22, f24], f_cl
+        f30 = (predecir(version, params, self.bandas[6],
+                        self.pre[EV30["nombre"]], self.ls)
+               / self.bandas[6]["real"])
+        return f + [geo(f_cl), f21, f22, f24, f30], f_cl
 
     def objetivo(self, version, params, idx=None):
         f, _ = self.factores(version, params)
@@ -490,7 +504,7 @@ def main():
     ls = cargar_ls()
     ev_ = Evaluador(velas, rubik, ls, cal, bandas)
     resultados = {}
-    print(f"Post-ajuste {FECHA}: 10 unidades (cluster=1, "
+    print(f"Post-ajuste {FECHA}: 11 unidades (cluster=1, "
           f"20->21 dic peso {PESO_TARDIO}), lambda_reg={LAMBDA_REG}")
     for version, est in ESTRUCTURAS.items():
         antes = dict(est["vigentes"])
@@ -532,7 +546,7 @@ def main():
 
     salida = {"fecha": FECHA, "unidades": ev_.unidades,
               "pesos": ev_.pesos, "lambda_reg": LAMBDA_REG,
-              "nota": "Etapa 2 post-ajuste 24 dic; ajuste global in-sample + "
+              "nota": "Etapa 2 post-ajuste 30 dic; ajuste global in-sample + "
                       "LOO honesto. Evento 20->21 dic tardío peso "
                       f"{PESO_TARDIO}.",
               "versiones": resultados}
@@ -553,15 +567,15 @@ def main():
 
 def escribir_doc(ev_, resultados):
     L = []
-    L.append("# Post-ajuste 24 dic 2026 — etapa 2 del ciclo\n")
+    L.append("# Post-ajuste 30 dic 2026 — etapa 2 del ciclo\n")
     L.append("Esquema adoptado por Martin el 2026-12-22: **versión = "
              "estructura**; recalibrar no crea versión nueva. Etapa 1: "
              "calificación real de la predicción congelada contra "
              "liquidaciones reales. Etapa 2 (este documento): cada "
              "estructura se optimiza/recalibra con **toda la historia** "
              "y se reporta su ajuste global actualizado. Esta corrida "
-             "es la del 24 dic, después de calificar el barrido alcista "
-             "23→24 dic; **no** sobrescribe "
+             "es la del 30 dic, después de calificar el barrido alcista "
+             "29→30 dic; **no** sobrescribe "
              "`datos/parametros_vigentes.json`: aplicar el objetivo "
              "nuevo al congelamiento lo decide Martin.\n")
     L.append("Historia: 6 eventos de calibración (3, 4, 6, 7, 9, 10 "
@@ -573,14 +587,17 @@ def escribir_doc(ev_, resultados):
              "shorts BTC 24h $256.148M, escala histórica 11.6% = "
              "$29.713M) + barrido alcista 23→24 dic con **peso 1.0** "
              "(CoinGlass 20:08-20:09 CST, shorts BTC 24h $135.580M, "
-             "escala histórica 11.6% = $15.727M; la escala principal "
-             "de etapa 1, OKX real $4.288M, va en la calificación). "
-             "Total 10 unidades. Los parámetros de partida (antes) "
+             "escala histórica 11.6% = $15.727M) + barrido alcista "
+             "29→30 dic con **peso 1.0** (CoinGlass ~20:07-20:08 CST, "
+             "shorts BTC 24h $351.30M, escala histórica 11.6% = "
+             "$40.751M; la escala principal de etapa 1, OKX real "
+             "$8.26M según CoinGlass, va en la calificación). "
+             "Total 11 unidades. Los parámetros de partida (antes) "
              "son los vigentes aplicados desde el 22 dic "
              "(`datos/parametros_vigentes.json`, estado amortiguado). Objetivo: media ponderada de "
              "(ln predicho/real)², regularizada hacia los parámetros "
              "vigentes (λ=0.02). Solo se mueven los parámetros de cada "
-             "estructura; no se reoptimizan los pesos por tier (con 10 "
+             "estructura; no se reoptimizan los pesos por tier (con 11 "
              "unidades eso memorizaría la muestra). En v1 se permite "
              "un solo grado de libertad: inclinación alpha de los "
              "pesos 5x–100x. El **factor** es predicho/real: 1.00x "
@@ -633,6 +650,15 @@ def escribir_doc(ev_, resultados):
              "histórica 11.6%; en escala principal OKX real "
              "($4.288M, 3.2% de los shorts BTC) su factor de etapa 1 "
              "es 3.67x mayor para todas las versiones.")
+    L.append("- El barrido 29→30 dic entró igual, en escala "
+             "histórica 11.6%; en escala principal OKX real según "
+             "CoinGlass ($8.26M, 2.4% de los shorts BTC) su factor "
+             "de etapa 1 es 4.93x mayor para todas las versiones. "
+             "Ojo: el feed directo de liquidaciones de OKX sumó "
+             "$39.86M de shorts BTC en la ventana, muy cerca del "
+             "equivalente histórico $40.75M y 4.8x lo que CoinGlass "
+             "atribuye a OKX; la discrepancia entre fuentes queda "
+             "registrada en la calificación y no se resolvió aquí.")
     L.append("- En v1 la inclinación alpha pegó contra su cota "
              "(-1.5): ni inclinando todos los pesos hacia "
              "apalancamiento bajo su estructura (entradas 24h, sin "

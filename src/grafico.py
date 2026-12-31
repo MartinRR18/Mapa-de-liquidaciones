@@ -53,18 +53,30 @@ Solo librería estándar.
 import argparse, json, math, os, sys, time, webbrowser
 
 import mapa_liquidez_v11 as v11
+import parametros as _parametros
 
 HOUR = 3600000
 DAY = 24 * HOUR
 
-# version -> (fracción 1x-3x, vida media h, ventana días por defecto)
+# version -> (fracción 1x-3x, vida media h, ventana días). Valores
+# vigentes desde datos/parametros_vigentes.json (2026-12-22, ciclo
+# etapa1->etapa2); constantes solo como respaldo si falta el archivo.
 PARAMS = {
-    "11": (0.45, 72.0, 7.0),
-    "12": (0.65, 72.0, 7.0),
-    "13": (0.681, 133.0, 7.7),
-    "131": (0.681, 133.0, 7.7),
+    "11": (0.597476806640625, 72.0, 7.0),
+    "12": (0.7067489624023438, 72.0, 7.0),
+    "13": (0.7141574073074339, 208.33518545249413, 7.984028230084201),
+    "131": (0.7168543873274303, 202.03850566627128, 7.958334566765611),
 }
-LS_TILT = 0.036  # v1.3.1, ajustado con Optuna 11 dic 2026
+LS_TILT = 0.009582873113763223
+for _ver, _clave in (("11","v1.1"),("12","v1.2"),("13","v1.3"),("131","v1.3.1")):
+    _p, _fecha = _parametros.cargar(_clave)
+    if _p:
+        _lf, _hl, _wd = PARAMS[_ver]
+        PARAMS[_ver] = (float(_p.get("low_frac", _lf)),
+                        float(_p.get("half_life_h", _hl)),
+                        float(_p.get("window_days", _wd)))
+        if _ver == "131" and _p.get("tilt") is not None:
+            LS_TILT = float(_p["tilt"])
 
 
 def _ls_series():
@@ -200,7 +212,7 @@ def _rubik_le(rubik, t_ms):
 
 
 def mostrar_mapa_liquidez(horas=24, version="12", dias=None, banda=500,
-                          salida="mapa_calor.html", abrir=True):
+                          salida="mapa_calor.html", abrir=True, json_salida=None):
     """Genera el mapa de calor y (salvo abrir=False) lo abre en el
     navegador. Devuelve dict con ruta, precio, fuentes OI, arriba/abajo
     de la columna actual y metadatos. dias=None usa la ventana propia
@@ -287,6 +299,22 @@ def mostrar_mapa_liquidez(horas=24, version="12", dias=None, banda=500,
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "generated_local": time.strftime("%Y-%m-%d %H:%M %Z"),
     }
+    if json_salida:
+        # Snapshot para el tablero: SIN parametros del modelo (ni
+        # fraccion, vida media, ventana ni tilt) para lectores.
+        limpio = {k: data[k] for k in ("version","horas","banda","price_now",
+                   "price_src","oi_sources","total_oi_now","up_usd","down_usd",
+                   "max_cell_usd","band_levels","columns","generated",
+                   "generated_local")}
+        limpio["nota"] = ("Modelo estimado, no ordenes reales. Fuentes OI en "
+                          "oi_sources (sin Binance ni Bybit en esta maquina): montos "
+                          "subestiman. Brillo relativo dentro del grafico, "
+                          "normalizado a la celda maxima; no comparable "
+                          "entre dias ni versiones.")
+        tmp = json_salida + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(limpio, f, ensure_ascii=False)
+        os.replace(tmp, json_salida)
     html = _HTML.replace("__DATA__", json.dumps(data))
     with open(salida, "w", encoding="utf-8") as f:
         f.write(html)
@@ -503,12 +531,15 @@ def main():
                          "la versión, 7 o 7.7)")
     ap.add_argument("--banda", type=int, default=500)
     ap.add_argument("--salida", default="mapa_calor.html")
+    ap.add_argument("--json-salida", default=None,
+                    help="escribe snapshot JSON sin parametros para el tablero")
     ap.add_argument("--no-abrir", action="store_true",
                     help="genera el HTML sin abrir el navegador")
     args = ap.parse_args()
     mostrar_mapa_liquidez(horas=args.horas, version=args.version,
                           dias=args.dias, banda=args.banda,
-                          salida=args.salida, abrir=not args.no_abrir)
+                          salida=args.salida, abrir=not args.no_abrir,
+                          json_salida=args.json_salida)
 
 
 if __name__ == "__main__":
