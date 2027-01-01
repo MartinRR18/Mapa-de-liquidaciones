@@ -1,0 +1,179 @@
+{
+  "fecha": "2026-12-31",
+  "inicio": "2026-12-31T19:20:46-06:00",
+  "fin": "2026-12-31T19:57:41-06:00",
+  "duracion_seg": 2215.8,
+  "zona_horaria": "America/Mexico_City",
+  "top_solicitado": 5000,
+  "universo_leaderboard": 49159,
+  "valor_cuenta_minimo_top_usd": 362202.84,
+  "ritmo_llamadas_por_seg": 6.0,
+  "mark_btc_usd": 49180.0,
+  "mark_btc_fin_usd": 49182.0,
+  "oi_btc_una_cara": 55914.15,
+  "oi_usd_una_cara": 2749857656.02,
+  "completo": true,
+  "rate_limit": false,
+  "carteras_leidas": 5000,
+  "carteras_fallidas": 0,
+  "errores_por_tipo": {},
+  "posiciones_btc": {
+    "long": 332,
+    "short": 294
+  },
+  "notional_usd": {
+    "long": 981992084.1,
+    "short": 970457140.57,
+    "total": 1952449224.67
+  },
+  "cobertura_pct_oi_ambas_caras": 35.5,
+  "cobertura_long_pct_oi_una_cara": 35.71,
+  "cobertura_short_pct_oi_una_cara": 35.29,
+  "apalancamiento_declarado": {
+    "1x-3x": {
+      "usd": 109881315.43,
+      "pct_notional": 5.63
+    },
+    "4x-10x": {
+      "usd": 315047582.41,
+      "pct_notional": 16.14
+    },
+    "11x-20x": {
+      "usd": 659898857.24,
+      "pct_notional": 33.8
+    },
+    "21x-40x": {
+      "usd": 867621469.6,
+      "pct_notional": 44.44
+    },
+    ">40x": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "margen": {
+    "cross": {
+      "usd": 1713441393.53,
+      "pct_notional": 87.76
+    },
+    "isolated": {
+      "usd": 239007831.15,
+      "pct_notional": 12.24
+    },
+    "otro": {
+      "usd": 0.0,
+      "pct_notional": 0.0
+    }
+  },
+  "distancia_liquidacion_pct_ponderada": {
+    "long": 25.53,
+    "short": 63.27,
+    "total": 45.04
+  },
+  "notional_cerca_liquidacion": {
+    "menor_2pct": {
+      "usd": 18788745.8,
+      "pct_notional_total": 0.96
+    },
+    "menor_5pct": {
+      "usd": 81994259.06,
+      "pct_notional_total": 4.2
+    },
+    "menor_10pct": {
+      "usd": 258643585.46,
+      "pct_notional_total": 13.25
+    }
+  },
+  "notional_sin_liquidation_px": {
+    "usd": 75238247.74,
+    "pct_notional_total": 3.85
+  },
+  "notional_con_liquidation_px_usd": 1877210976.93,
+  "bandas_500_liquidacion_real_pm15pct": {
+    "42000": {
+      "long_usd": 38939860.22,
+      "short_usd": 0.0
+    },
+    "42500": {
+      "long_usd": 27582094.28,
+      "short_usd": 0.0
+    },
+    "43500": {
+      "long_usd": 10919671.43,
+      "short_usd": 0.0
+    },
+    "44000": {
+      "long_usd": 74766449.37,
+      "short_usd": 0.0
+    },
+    "44500": {
+      "long_usd": 43896699.61,
+      "short_usd": 0.0
+    },
+    "45500": {
+      "long_usd": 43338893.09,
+      "short_usd": 0.0
+    },
+    "46000": {
+      "long_usd": 7425960.07,
+      "short_usd": 0.0
+    },
+    "46500": {
+      "long_usd": 73830.0,
+      "short_usd": 0.0
+    },
+    "47000": {
+      "long_usd": 8158100.36,
+      "short_usd": 0.0
+    },
+    "47500": {
+      "long_usd": 26155466.96,
+      "short_usd": 0.0
+    },
+    "48000": {
+      "long_usd": 28942053.65,
+      "short_usd": 0.0
+    },
+    "48500": {
+      "long_usd": 18664808.1,
+      "short_usd": 0.0
+    },
+    "52000": {
+      "long_usd": 0.0,
+      "short_usd": 11612920.73
+    },
+    "53000": {
+      "long_usd": 0.0,
+      "short_usd": 2507557.63
+    },
+    "53500": {
+      "long_usd": 0.0,
+      "short_usd": 2932045.91
+    },
+    "54000": {
+      "long_usd": 0.0,
+      "short_usd": 12463.74
+    },
+    "54500": {
+      "long_usd": 0.0,
+      "short_usd": 9784009.24
+    },
+    "55000": {
+      "long_usd": 0.0,
+      "short_usd": 4095068.1
+    },
+    "55500": {
+      "long_usd": 0.0,
+      "short_usd": 54503249.78
+    },
+    "56000": {
+      "long_usd": 0.0,
+      "short_usd": 55668314.02
+    }
+  },
+  "notional_fuera_pm15pct_usd": {
+    "long": 577889949.24,
+    "short": 829341511.43
+  },
+  "nota": "Agregados de posiciones BTC reales del top por valor de cuenta en Hyperliquid; sin direcciones. Un solo exchange, sesgo a carteras grandes; margen cruzado desacopla apalancamiento declarado de distancia a liquidación. Ver docs/hyperliquid-escaneo-diario.md."
+}

@@ -78,7 +78,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DAY = 24 * 3600 * 1000
 CACHE = os.path.join(HERE, "post_ajuste_cache.json")
-FECHA = "2026-12-30"
+FECHA = "2026-12-31"
 LAMBDA_REG = 0.02
 PESO_TARDIO = 0.5
 
@@ -137,6 +137,17 @@ EV24 = {"nombre": "23->24 dic squeeze", "snap": "2026-12-23",
 EV30 = {"nombre": "29->30 dic squeeze", "snap": "2026-12-29",
         "precio": 48174, "extremo": 51724.4, "lado": "shorts",
         "real": 351.30e6 * 0.116, "ls": 2.08}
+# Evento 30->31 dic 2026: barrido bajista, mínimo OKX 15m $48,812.4
+# (31 dic 10:45 CST) desde foto $50,819. CoinGlass lectura
+# ~20:05-20:06 CST: longs BTC 24h $91.950M, OKX longs $6.759M
+# (7.35%, escala principal etapa 1). Para recalibrar se usa la escala
+# histórica 11.6% ($10.666M), misma vara que cluster, 20->21, 21->22,
+# 23->24 y 29->30 dic. Bandas de longs 48,500-50,000. Evento
+# independiente: lado contrario al squeeze 29->30 (longs liquidados,
+# no continuación del cierre de shorts), peso 1.0.
+EV31 = {"nombre": "30->31 dic barrido", "snap": "2026-12-30",
+        "precio": 50819, "extremo": 48812.4, "lado": "longs",
+        "real": 91950394.33517553 * 0.116, "ls": 1.58}
 
 
 def ts_cst(fecha):
@@ -167,22 +178,30 @@ def cargar_datos():
         with open(CACHE) as f:
             c = json.load(f)
         velas = c["velas"]
-        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24, EV30]
+        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]
                   if ev["nombre"] not in velas]
         for ev in faltan:
             end = ts_cst(ev["snap"])
             velas[ev["nombre"]] = v11.fetch_candles_range(
                 end - 12 * DAY, end)
             print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
-        if faltan:
-            with open(CACHE, "w") as f:
-                json.dump({"velas": velas, "rubik": c["rubik"]}, f)
-        return velas, {int(k): v for k, v in c["rubik"].items()}
+        # Refrescar Rubik en cada corrida: la foto congelada usó el
+        # Rubik vivo de su hora; con el caché viejo (hasta 22 dic)
+        # la reconstrucción del evento 30->31 dic salía ~40% abajo
+        # de la foto en v1.1-v1.4. Fusionar el fresco acerca el
+        # factor "antes" al de la foto (v1.3: 1.75x vs 1.66x etapa 1).
+        rubik = {int(k): v for k, v in c["rubik"].items()}
+        fresco = v11.fetch_rubik_oi()
+        if fresco:
+            rubik.update(fresco)
+        with open(CACHE, "w") as f:
+            json.dump({"velas": velas, "rubik": rubik}, f)
+        return velas, rubik
     with open(os.path.join(HERE, "optimizador_cache.json")) as f:
         c = json.load(f)
     velas = dict(c["velas"])
     rubik = {int(k): v for k, v in c["rubik"].items()}
-    for ev in CLUSTER + [EV21, EV22, EV24, EV30]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]:
         end = ts_cst(ev["snap"])
         velas[ev["nombre"]] = v11.fetch_candles_range(end - 12 * DAY, end)
         print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
@@ -209,7 +228,7 @@ def cargar_eventos():
     for ev in eventos:
         ev["tipo"] = "cal"
     bandas = []
-    for ev in CLUSTER + [EV21, EV22, EV24, EV30]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]:
         e = dict(ev)
         e["tipo"] = "bandas"
         e["freeze_ms"] = ts_cst(ev["snap"])
@@ -395,8 +414,8 @@ class Evaluador:
         self.unidades = ([ev["nombre"] for ev in cal]
                          + ["cluster 14-16 dic", EV21["nombre"],
                             EV22["nombre"], EV24["nombre"],
-                            EV30["nombre"]])
-        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0, 1.0]
+                            EV30["nombre"], EV31["nombre"]])
+        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0, 1.0, 1.0]
 
     def factores(self, version, params):
         f = [predecir(version, params, ev, self.pre[ev["nombre"]], self.ls) / ev["real"]
@@ -415,7 +434,10 @@ class Evaluador:
         f30 = (predecir(version, params, self.bandas[6],
                         self.pre[EV30["nombre"]], self.ls)
                / self.bandas[6]["real"])
-        return f + [geo(f_cl), f21, f22, f24, f30], f_cl
+        f31 = (predecir(version, params, self.bandas[7],
+                        self.pre[EV31["nombre"]], self.ls)
+               / self.bandas[7]["real"])
+        return f + [geo(f_cl), f21, f22, f24, f30, f31], f_cl
 
     def objetivo(self, version, params, idx=None):
         f, _ = self.factores(version, params)
@@ -504,7 +526,7 @@ def main():
     ls = cargar_ls()
     ev_ = Evaluador(velas, rubik, ls, cal, bandas)
     resultados = {}
-    print(f"Post-ajuste {FECHA}: 11 unidades (cluster=1, "
+    print(f"Post-ajuste {FECHA}: 12 unidades (cluster=1, "
           f"20->21 dic peso {PESO_TARDIO}), lambda_reg={LAMBDA_REG}")
     for version, est in ESTRUCTURAS.items():
         antes = dict(est["vigentes"])
@@ -546,7 +568,7 @@ def main():
 
     salida = {"fecha": FECHA, "unidades": ev_.unidades,
               "pesos": ev_.pesos, "lambda_reg": LAMBDA_REG,
-              "nota": "Etapa 2 post-ajuste 30 dic; ajuste global in-sample + "
+              "nota": "Etapa 2 post-ajuste 31 dic; ajuste global in-sample + "
                       "LOO honesto. Evento 20->21 dic tardío peso "
                       f"{PESO_TARDIO}.",
               "versiones": resultados}
@@ -567,15 +589,15 @@ def main():
 
 def escribir_doc(ev_, resultados):
     L = []
-    L.append("# Post-ajuste 30 dic 2026 — etapa 2 del ciclo\n")
+    L.append("# Post-ajuste 31 dic 2026 — etapa 2 del ciclo\n")
     L.append("Esquema adoptado por Martin el 2026-12-22: **versión = "
              "estructura**; recalibrar no crea versión nueva. Etapa 1: "
              "calificación real de la predicción congelada contra "
              "liquidaciones reales. Etapa 2 (este documento): cada "
              "estructura se optimiza/recalibra con **toda la historia** "
              "y se reporta su ajuste global actualizado. Esta corrida "
-             "es la del 30 dic, después de calificar el barrido alcista "
-             "29→30 dic; **no** sobrescribe "
+             "es la del 31 dic, después de calificar el barrido bajista "
+             "30→31 dic; **no** sobrescribe "
              "`datos/parametros_vigentes.json`: aplicar el objetivo "
              "nuevo al congelamiento lo decide Martin.\n")
     L.append("Historia: 6 eventos de calibración (3, 4, 6, 7, 9, 10 "
@@ -591,13 +613,19 @@ def escribir_doc(ev_, resultados):
              "29→30 dic con **peso 1.0** (CoinGlass ~20:07-20:08 CST, "
              "shorts BTC 24h $351.30M, escala histórica 11.6% = "
              "$40.751M; la escala principal de etapa 1, OKX real "
-             "$8.26M según CoinGlass, va en la calificación). "
-             "Total 11 unidades. Los parámetros de partida (antes) "
+             "$8.26M según CoinGlass, va en la calificación) + "
+             "barrido bajista 30→31 dic con **peso 1.0** (CoinGlass "
+             "~20:05-20:06 CST, longs BTC 24h $91.950M, escala "
+             "histórica 11.6% = $10.666M; escala principal de etapa 1, "
+             "OKX real $6.759M según CoinGlass, va en la calificación; "
+             "independiente del squeeze 29→30 por ser el lado "
+             "contrario, longs liquidados). "
+             "Total 12 unidades. Los parámetros de partida (antes) "
              "son los vigentes aplicados desde el 22 dic "
              "(`datos/parametros_vigentes.json`, estado amortiguado). Objetivo: media ponderada de "
              "(ln predicho/real)², regularizada hacia los parámetros "
              "vigentes (λ=0.02). Solo se mueven los parámetros de cada "
-             "estructura; no se reoptimizan los pesos por tier (con 11 "
+             "estructura; no se reoptimizan los pesos por tier (con 12 "
              "unidades eso memorizaría la muestra). En v1 se permite "
              "un solo grado de libertad: inclinación alpha de los "
              "pesos 5x–100x. El **factor** es predicho/real: 1.00x "
@@ -659,6 +687,19 @@ def escribir_doc(ev_, resultados):
              "equivalente histórico $40.75M y 4.8x lo que CoinGlass "
              "atribuye a OKX; la discrepancia entre fuentes queda "
              "registrada en la calificación y no se resolvió aquí.")
+    L.append("- El barrido 30→31 dic entró igual, en escala "
+             "histórica 11.6%; en escala principal OKX real según "
+             "CoinGlass ($6.759M, 7.35% de los longs BTC) su factor "
+             "de etapa 1 es 1.58x mayor para todas las versiones. "
+             "Ojo: el feed directo de liquidaciones de OKX sumó "
+             "$23.64M de longs BTC en la ventana, 3.5x lo que "
+             "CoinGlass atribuye a OKX y 2.2x el equivalente "
+             "histórico $10.666M; la discrepancia entre fuentes "
+             "queda registrada en la calificación y no se resolvió "
+             "aquí. Las decisiones pendientes de Martin (escala OKX "
+             "directa como principal, aplicar el post-ajuste del "
+             "30 dic amortiguado) no están aprobadas y no se "
+             "aplicaron.")
     L.append("- En v1 la inclinación alpha pegó contra su cota "
              "(-1.5): ni inclinando todos los pesos hacia "
              "apalancamiento bajo su estructura (entradas 24h, sin "
@@ -670,6 +711,16 @@ def escribir_doc(ev_, resultados):
              "todas sobrepredecían, y eso aleja de 1 los eventos "
              "donde ya estaban cerca. Es el compromiso variacional "
              "visible: mejora el conjunto, no cada evento.")
+    L.append("- En esta corrida se refrescó la serie Rubik (OI "
+             "horario OKX) del caché de reconstrucción, que estaba "
+             "detenida el 22 dic: sin refrescar, el factor antes del "
+             "30→31 dic salía ~40% abajo de la foto congelada en "
+             "v1.1–v1.4 (la foto usó Rubik vivo); con el refresco "
+             "queda a ~5% de la etapa 1 (v1.3: 1.75x reconstruido "
+             "vs 1.66x foto, escala histórica). Esto mueve apenas "
+             "los factores reconstruidos de eventos recientes "
+             "(p. ej. 29→30 dic v1.3: 2.08x → 1.98x, igual a su "
+             "etapa 1); no reescribe ninguna calificación pasada.")
     L.append("- Nada se subió a GitHub en esta corrida; el default "
              "del gráfico sigue siendo v1.2.")
     with open(os.path.join(ROOT, "docs", f"post-ajuste-{FECHA}.md"),
