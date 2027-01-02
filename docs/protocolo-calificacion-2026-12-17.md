@@ -1,5 +1,13 @@
 # Protocolo de calificación del mapa de liquidez BTC — desde el 17 dic 2026
 
+> **Enmienda del 1 ene 2027** (aprobada por Martin ese día, sin
+> retroactividad): la escala principal pasa al feed directo público
+> de OKX, CoinGlass queda como referencia y el 11.6% histórico como
+> segundo conteo, desde el próximo evento calificado después de la
+> aprobación. El evento 30→31 dic 2026 quedó calificado con este
+> protocolo anterior. Detalle:
+> `protocolo-calificacion-2027-01-01-escala-okx-directa.md`.
+
 Aprobado por Martin el 17 dic 2026 (~01:34, hora de Ciudad de México).
 Reemplaza, **solo hacia adelante**, la escala principal del protocolo
 anterior (`protocolo-proxima-prueba-v12.md`, 11 dic 2026). Nada de lo

@@ -78,7 +78,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DAY = 24 * 3600 * 1000
 CACHE = os.path.join(HERE, "post_ajuste_cache.json")
-FECHA = "2026-12-31"
+FECHA = "2027-01-01"
 LAMBDA_REG = 0.02
 PESO_TARDIO = 0.5
 
@@ -148,6 +148,22 @@ EV30 = {"nombre": "29->30 dic squeeze", "snap": "2026-12-29",
 EV31 = {"nombre": "30->31 dic barrido", "snap": "2026-12-30",
         "precio": 50819, "extremo": 48812.4, "lado": "longs",
         "real": 91950394.33517553 * 0.116, "ls": 1.58}
+# Evento 31 dic 2026 -> 1 ene 2027: barrido bajista, minimo OKX 15m
+# $46,367 (1 ene 18:15 hora CDMX) desde foto $49,163. Primera
+# calificacion con la vara principal nueva aprobada por Martin el
+# 1 ene 2027 (feed directo OKX, longs $33.99M piso; etapa 1 en
+# docs/calificacion-evento-2027-01-01.md). Para recalibrar se usa la
+# escala historica 11.6% sobre CoinGlass (lectura ~20:08-20:09 hora
+# CDMX, longs BTC 24h $227.314M -> $26.368M), misma vara que el
+# resto de la historia: NO se mezcla la vara nueva en la media
+# geometrica. Los factores en vara principal nueva van como serie
+# aparte en el documento. Bandas de longs 46,000-48,500. Segunda
+# ventana bajista seguida tras 30->31 dic, pero con estabilizacion,
+# subida sobre la foto y OI reconstruido (+4.6% OKX) entre ambas:
+# independiente con salvedad, peso 1.0.
+EV01 = {"nombre": "31dic->1ene barrido", "snap": "2026-12-31",
+        "precio": 49163, "extremo": 46367, "lado": "longs",
+        "real": 227314212.541 * 0.116, "ls": 2.04}
 
 
 def ts_cst(fecha):
@@ -178,7 +194,7 @@ def cargar_datos():
         with open(CACHE) as f:
             c = json.load(f)
         velas = c["velas"]
-        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]
+        faltan = [ev for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31, EV01]
                   if ev["nombre"] not in velas]
         for ev in faltan:
             end = ts_cst(ev["snap"])
@@ -201,7 +217,7 @@ def cargar_datos():
         c = json.load(f)
     velas = dict(c["velas"])
     rubik = {int(k): v for k, v in c["rubik"].items()}
-    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31, EV01]:
         end = ts_cst(ev["snap"])
         velas[ev["nombre"]] = v11.fetch_candles_range(end - 12 * DAY, end)
         print(f"{ev['nombre']}: {len(velas[ev['nombre']])} velas")
@@ -228,7 +244,7 @@ def cargar_eventos():
     for ev in eventos:
         ev["tipo"] = "cal"
     bandas = []
-    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31]:
+    for ev in CLUSTER + [EV21, EV22, EV24, EV30, EV31, EV01]:
         e = dict(ev)
         e["tipo"] = "bandas"
         e["freeze_ms"] = ts_cst(ev["snap"])
@@ -414,8 +430,9 @@ class Evaluador:
         self.unidades = ([ev["nombre"] for ev in cal]
                          + ["cluster 14-16 dic", EV21["nombre"],
                             EV22["nombre"], EV24["nombre"],
-                            EV30["nombre"], EV31["nombre"]])
-        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0, 1.0, 1.0]
+                            EV30["nombre"], EV31["nombre"],
+                            EV01["nombre"]])
+        self.pesos = [1.0] * 7 + [PESO_TARDIO, 1.0, 1.0, 1.0, 1.0, 1.0]
 
     def factores(self, version, params):
         f = [predecir(version, params, ev, self.pre[ev["nombre"]], self.ls) / ev["real"]
@@ -437,7 +454,10 @@ class Evaluador:
         f31 = (predecir(version, params, self.bandas[7],
                         self.pre[EV31["nombre"]], self.ls)
                / self.bandas[7]["real"])
-        return f + [geo(f_cl), f21, f22, f24, f30, f31], f_cl
+        f01 = (predecir(version, params, self.bandas[8],
+                        self.pre[EV01["nombre"]], self.ls)
+               / self.bandas[8]["real"])
+        return f + [geo(f_cl), f21, f22, f24, f30, f31, f01], f_cl
 
     def objetivo(self, version, params, idx=None):
         f, _ = self.factores(version, params)
@@ -526,7 +546,7 @@ def main():
     ls = cargar_ls()
     ev_ = Evaluador(velas, rubik, ls, cal, bandas)
     resultados = {}
-    print(f"Post-ajuste {FECHA}: 12 unidades (cluster=1, "
+    print(f"Post-ajuste {FECHA}: 13 unidades (cluster=1, "
           f"20->21 dic peso {PESO_TARDIO}), lambda_reg={LAMBDA_REG}")
     for version, est in ESTRUCTURAS.items():
         antes = dict(est["vigentes"])
@@ -568,7 +588,7 @@ def main():
 
     salida = {"fecha": FECHA, "unidades": ev_.unidades,
               "pesos": ev_.pesos, "lambda_reg": LAMBDA_REG,
-              "nota": "Etapa 2 post-ajuste 31 dic; ajuste global in-sample + "
+              "nota": "Etapa 2 post-ajuste 1 ene 2027; ajuste global in-sample + "
                       "LOO honesto. Evento 20->21 dic tardío peso "
                       f"{PESO_TARDIO}.",
               "versiones": resultados}
@@ -589,15 +609,17 @@ def main():
 
 def escribir_doc(ev_, resultados):
     L = []
-    L.append("# Post-ajuste 31 dic 2026 — etapa 2 del ciclo\n")
+    L.append("# Post-ajuste 1 ene 2027 — etapa 2 del ciclo\n")
     L.append("Esquema adoptado por Martin el 2026-12-22: **versión = "
              "estructura**; recalibrar no crea versión nueva. Etapa 1: "
              "calificación real de la predicción congelada contra "
              "liquidaciones reales. Etapa 2 (este documento): cada "
              "estructura se optimiza/recalibra con **toda la historia** "
              "y se reporta su ajuste global actualizado. Esta corrida "
-             "es la del 31 dic, después de calificar el barrido bajista "
-             "30→31 dic; **no** sobrescribe "
+             "es la del 1 ene 2027, después de calificar el barrido "
+             "bajista 31 dic → 1 ene (primera con la vara principal "
+             "nueva del feed directo de OKX en etapa 1); **no** "
+             "sobrescribe "
              "`datos/parametros_vigentes.json`: aplicar el objetivo "
              "nuevo al congelamiento lo decide Martin.\n")
     L.append("Historia: 6 eventos de calibración (3, 4, 6, 7, 9, 10 "
@@ -619,13 +641,22 @@ def escribir_doc(ev_, resultados):
              "histórica 11.6% = $10.666M; escala principal de etapa 1, "
              "OKX real $6.759M según CoinGlass, va en la calificación; "
              "independiente del squeeze 29→30 por ser el lado "
-             "contrario, longs liquidados). "
-             "Total 12 unidades. Los parámetros de partida (antes) "
+             "contrario, longs liquidados) + barrido bajista "
+             "31 dic → 1 ene 2027 con **peso 1.0** (CoinGlass "
+             "~20:08-20:09 hora CDMX, longs BTC 24h $227.314M, "
+             "escala histórica 11.6% = $26.368M; la escala "
+             "principal de etapa 1, feed directo OKX longs "
+             "$33.990M piso, va en la calificación y como serie "
+             "aparte abajo, sin mezclarse en esta media; segunda "
+             "ventana bajista seguida pero con estabilización y "
+             "OI reconstruido entre ambas, independiente con "
+             "salvedad). "
+             "Total 13 unidades. Los parámetros de partida (antes) "
              "son los vigentes aplicados desde el 22 dic "
              "(`datos/parametros_vigentes.json`, estado amortiguado). Objetivo: media ponderada de "
              "(ln predicho/real)², regularizada hacia los parámetros "
              "vigentes (λ=0.02). Solo se mueven los parámetros de cada "
-             "estructura; no se reoptimizan los pesos por tier (con 12 "
+             "estructura; no se reoptimizan los pesos por tier (con 13 "
              "unidades eso memorizaría la muestra). En v1 se permite "
              "un solo grado de libertad: inclinación alpha de los "
              "pesos 5x–100x. El **factor** es predicho/real: 1.00x "
@@ -696,10 +727,26 @@ def escribir_doc(ev_, resultados):
              "CoinGlass atribuye a OKX y 2.2x el equivalente "
              "histórico $10.666M; la discrepancia entre fuentes "
              "queda registrada en la calificación y no se resolvió "
-             "aquí. Las decisiones pendientes de Martin (escala OKX "
-             "directa como principal, aplicar el post-ajuste del "
-             "30 dic amortiguado) no están aprobadas y no se "
-             "aplicaron.")
+             "aquí.")
+    L.append("- El barrido 31 dic → 1 ene 2027 entró en escala "
+             "histórica 11.6% ($26.368M) para que el ajuste global "
+             "siga comparable con toda la historia; su etapa 1 ya "
+             "se calificó con la vara principal nueva aprobada por "
+             "Martin el 1 ene 2027 (feed directo OKX, longs "
+             "$33.990M, piso). Serie aparte en vara principal "
+             "nueva (factores predicho/real de la foto congelada, "
+             "techo del error porque el real es piso): v1 12.20x, "
+             "v1.1 4.39x, v1.2 3.06x, v1.3 2.80x, v1.3.1 2.85x, "
+             "v1.4 2.78x. Es el primer evento en la vara nueva: "
+             "todavía no hay ajuste global en esa escala y no se "
+             "mezcla con la histórica en una misma media "
+             "geométrica. CoinGlass atribuyó a OKX longs $8.725M "
+             "(3.84% de los longs BTC), 3.9x abajo del feed "
+             "directo, tercer evento seguido con la discrepancia. "
+             "Las decisiones pendientes de Martin (aplicar el "
+             "post-ajuste amortiguado, centro de masa, piloto de "
+             "libro de órdenes, colector de flujo agresivo) no "
+             "están aprobadas y no se aplicaron.")
     L.append("- En v1 la inclinación alpha pegó contra su cota "
              "(-1.5): ni inclinando todos los pesos hacia "
              "apalancamiento bajo su estructura (entradas 24h, sin "

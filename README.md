@@ -272,7 +272,7 @@ guarda los parámetros con los que predijo.
 ### Documentos (`docs/`)
 - `propuesta-general-y-variantes.md` — diseño, regla de aceptación, ablations.
 - `hitos-y-rendimiento.md` — historia y errores por versión.
-- `protocolo-calificacion-2026-12-17.md` — protocolo vigente desde el 17 dic 2026: escala principal contra liquidaciones OKX reales de CoinGlass; el 11.6% queda como referencia histórica.
+- `protocolo-calificacion-2026-12-17.md` — protocolo desde el 17 dic 2026: escala principal contra liquidaciones OKX reales de CoinGlass; el 11.6% queda como referencia histórica. **Enmienda vigente desde el 1 ene 2027** (`protocolo-calificacion-2027-01-01-escala-okx-directa.md`, aprobada por Martin ese día, sin retroactividad; el evento 30→31 dic quedó con la vara anterior): escala principal = feed directo público de OKX (piso, no total), CoinGlass como referencia del mercado completo y el 11.6% histórico como segundo conteo.
 - `post-ajuste-2026-12-22.md` — etapa 2 del ciclo (mañana): recalibración de las seis estructuras con toda la historia, ajuste global y LOO.
 - `calificacion-evento-2026-12-22.md` — etapa 1 del squeeze alcista 21→22 dic (máximo $49,577.9): nivel y dirección por separado, escala principal OKX real.
 - `post-ajuste-2026-12-22-noche.md` — etapa 2 de la noche del 22 dic: recalibración con 9 unidades; objetivo sin aplicar al congelamiento.
